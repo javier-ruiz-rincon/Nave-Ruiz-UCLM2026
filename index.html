@@ -1,0 +1,322 @@
+<title>Herramientas Financieras NR2026</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@300;400;500;600&display=swap">
+<style>
+/* Layout: centered cards on a structured academic background */
+:root {
+  --bg:      #f7f6f2;
+  --bg2:     #ffffff;
+  --fg:      #1a1a2e;
+  --fg2:     #4a4a6a;
+  --accent:  #1e3a5f;
+  --gold:    #c9983a;
+  --border:  #e2ddd4;
+  --shadow:  0 2px 20px rgba(30,58,95,.10);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:     #0f1117;
+    --bg2:    #171b26;
+    --fg:     #e8eaf0;
+    --fg2:    #8892a8;
+    --accent: #4a7fc1;
+    --gold:   #d4a84b;
+    --border: #252a3a;
+    --shadow: 0 2px 20px rgba(0,0,0,.35);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg:     #0f1117;
+  --bg2:    #171b26;
+  --fg:     #e8eaf0;
+  --fg2:    #8892a8;
+  --accent: #4a7fc1;
+  --gold:   #d4a84b;
+  --border: #252a3a;
+  --shadow: 0 2px 20px rgba(0,0,0,.35);
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: 'Inter', system-ui, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 16px;
+}
+
+/* Header */
+header {
+  width: 100%;
+  max-width: 860px;
+  padding: 56px 0 40px;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 48px;
+}
+.eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 14px;
+}
+header h1 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(26px, 5vw, 42px);
+  font-weight: 700;
+  color: var(--fg);
+  line-height: 1.15;
+  text-wrap: balance;
+  margin-bottom: 16px;
+}
+header h1 em {
+  font-style: normal;
+  color: var(--accent);
+}
+header p {
+  font-size: 14px;
+  color: var(--fg2);
+  max-width: 520px;
+  margin: 0 auto;
+  line-height: 1.7;
+}
+
+/* Rule with diamond */
+.rule {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 860px;
+  margin-bottom: 32px;
+}
+.rule::before, .rule::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+.rule span {
+  font-size: 10px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--fg2);
+  white-space: nowrap;
+}
+
+/* Cards */
+.cards {
+  width: 100%;
+  max-width: 860px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 24px;
+  margin-bottom: 56px;
+}
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 32px 28px 28px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  transition: box-shadow .2s, transform .2s;
+  text-decoration: none;
+  color: inherit;
+}
+.card:hover {
+  box-shadow: 0 8px 40px rgba(30,58,95,.16);
+  transform: translateY(-2px);
+}
+.card-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 20px;
+  margin-bottom: 20px;
+  width: fit-content;
+}
+.badge-edu  { background: #e8f0fe; color: #1e3a5f; }
+.badge-pro  { background: #fdf8ec; color: #7a5c10; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .badge-edu { background: #1a2540; color: #7aaae0; }
+  :root:not([data-theme="light"]) .badge-pro { background: #2a2010; color: #d4a84b; }
+}
+:root[data-theme="dark"] .badge-edu { background: #1a2540; color: #7aaae0; }
+:root[data-theme="dark"] .badge-pro { background: #2a2010; color: #d4a84b; }
+
+.card-icon {
+  font-size: 36px;
+  margin-bottom: 14px;
+  line-height: 1;
+}
+.card h2 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--fg);
+  margin-bottom: 10px;
+  text-wrap: balance;
+}
+.card p {
+  font-size: 13px;
+  color: var(--fg2);
+  line-height: 1.7;
+  flex: 1;
+  margin-bottom: 24px;
+}
+.card ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 28px;
+}
+.card ul li {
+  font-size: 12px;
+  color: var(--fg2);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.card ul li::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+  flex-shrink: 0;
+}
+.btn-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: 'Inter', system-ui, sans-serif;
+  cursor: pointer;
+  border: none;
+  transition: background .15s, color .15s;
+  text-decoration: none;
+}
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+.btn-primary:hover { filter: brightness(1.12); }
+.btn-secondary {
+  background: transparent;
+  color: var(--accent);
+  border: 1.5px solid var(--accent);
+}
+.btn-secondary:hover { background: var(--accent); color: #fff; }
+
+/* Divider horizontal */
+.card-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 0 0 24px;
+}
+
+/* Footer */
+footer {
+  width: 100%;
+  max-width: 860px;
+  border-top: 1px solid var(--border);
+  padding: 24px 0 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+footer p {
+  font-size: 11px;
+  color: var(--fg2);
+  line-height: 1.6;
+}
+.uclm-badge {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: .06em;
+  border: 1px solid var(--border);
+  padding: 6px 14px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  header { padding: 36px 0 28px; margin-bottom: 32px; }
+  .cards { grid-template-columns: 1fr; }
+  footer { flex-direction: column; align-items: flex-start; }
+}
+</style>
+
+<header>
+  <p class="eyebrow">Curso Académico 2025–2026</p>
+  <h1>Herramientas de<br><em>Planificación Financiera</em></h1>
+  <p>Recursos interactivos para el aprendizaje y análisis de la viabilidad económico-financiera de proyectos empresariales.</p>
+</header>
+
+<div class="rule"><span>Acceso a herramientas</span></div>
+
+<div class="cards">
+
+  <!-- Herramienta didáctica -->
+  <div class="card">
+    <span class="card-badge badge-edu">📚 Herramienta didáctica</span>
+    <div class="card-icon">🎓</div>
+    <h2>PlanFinanciero — Versión Educativa</h2>
+    <p>Herramienta guiada para construir paso a paso el plan financiero de un proyecto empresarial, con explicaciones teóricas y ejercicios prácticos.</p>
+    <ul>
+      <li>Inversión, financiación y estructura de capital</li>
+      <li>Cuenta de resultados y balance</li>
+      <li>Presupuesto de tesorería y fondo de maniobra</li>
+      <li>Valoración (WACC, VAN, TIR, EVA)</li>
+      <li>Análisis de sensibilidad por escenarios</li>
+    </ul>
+    <div class="card-divider"></div>
+    <a href="planificacion-financiera.html" class="btn-card btn-primary">Abrir herramienta →</a>
+  </div>
+
+  <!-- Herramienta Pro -->
+  <div class="card">
+    <span class="card-badge badge-pro">⚙️ Nivel avanzado</span>
+    <div class="card-icon">📊</div>
+    <h2>Plan Financiero Pro</h2>
+    <p>Herramienta profesional de planificación financiera multianual para la elaboración de informes de viabilidad completos y exportables.</p>
+    <ul>
+      <li>Múltiples líneas de ingresos y gastos de personal</li>
+      <li>Balance con tesorería como variable de cierre</li>
+      <li>Flujos de caja libres y DSCR</li>
+      <li>Informe ejecutivo exportable en HTML</li>
+      <li>Análisis de sensibilidad y valor terminal</li>
+    </ul>
+    <div class="card-divider"></div>
+    <a href="plan-financiero-pro.html" class="btn-card btn-secondary">Abrir herramienta →</a>
+  </div>
+
+</div>
+
+<footer>
+  <p>Herramientas de <strong>Planificación Financiera NR2026</strong><br>Para uso académico. Los datos introducidos se guardan localmente en tu navegador.</p>
+  <span class="uclm-badge">UCLM · Curso 2025–26</span>
+</footer>

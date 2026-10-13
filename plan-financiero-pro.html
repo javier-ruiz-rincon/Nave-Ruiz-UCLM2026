@@ -1,0 +1,1875 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plan Financiero Profesional</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blue:#1e3a5f;--blue2:#2a5298;--blue-light:#e8f0fe;
+  --gold:#c9a84c;--gold-light:#fdf8ec;
+  --green:#16a34a;--red:#dc2626;--orange:#ea580c;
+  --bg:#f5f7fa;--bg2:#fff;--bg3:#f0f4f8;
+  --border:#dde3ec;--text:#1a2332;--text2:#4a5568;--text3:#8a9ab0;
+  --sidebar:300px;
+}
+body{font-family:'Inter',system-ui,sans-serif;font-size:13px;color:var(--text);background:var(--bg);line-height:1.5}
+/* ── layout ── */
+.app{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:var(--sidebar);min-width:var(--sidebar);background:var(--bg2);border-right:1px solid var(--border);overflow-y:auto;display:flex;flex-direction:column}
+.main{flex:1;overflow-y:auto;padding:0}
+/* ── sidebar header ── */
+.sb-header{background:var(--blue);color:#fff;padding:16px 18px;position:sticky;top:0;z-index:10}
+.sb-header h1{font-size:13px;font-weight:700;letter-spacing:.02em;margin-bottom:2px}
+.sb-header p{font-size:11px;opacity:.7}
+/* ── sidebar groups ── */
+.sb-group{border-bottom:1px solid var(--border)}
+.sb-group-title{padding:10px 18px;font-size:11px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.06em;cursor:pointer;display:flex;justify-content:space-between;align-items:center;user-select:none}
+.sb-group-title:hover{background:var(--bg3)}
+.sb-group-title .arrow{transition:transform .2s;font-size:10px;opacity:.5}
+.sb-group-body{padding:12px 18px;display:none}
+.sb-group.open .sb-group-body{display:block}
+.sb-group.open .arrow{transform:rotate(180deg)}
+/* ── form controls ── */
+label{display:block;font-size:11px;font-weight:600;color:var(--text2);margin-bottom:3px;margin-top:10px}
+label:first-child{margin-top:0}
+input[type=text],input[type=number],input[type=date],select,textarea{
+  width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:5px;
+  color:var(--text);font-size:12px;padding:6px 8px;font-family:inherit;
+  transition:border-color .15s
+}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue2)}
+textarea{resize:vertical;min-height:60px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+/* ── dynamic tables in sidebar ── */
+.dyn-table{width:100%;border-collapse:collapse;font-size:11px;margin-top:8px}
+.dyn-table th{background:var(--bg3);padding:4px 6px;text-align:left;font-weight:600;color:var(--text2);border-bottom:1px solid var(--border)}
+.dyn-table td{padding:3px 4px;border-bottom:1px solid var(--border)}
+.dyn-table input{font-size:11px;padding:3px 5px}
+.btn-add{margin-top:6px;padding:5px 10px;background:var(--blue-light);color:var(--blue);border:1px solid #b6cef7;border-radius:5px;font-size:11px;font-weight:600;cursor:pointer;width:100%}
+.btn-add:hover{background:#dbeafe}
+.btn-del{background:none;border:none;color:var(--red);cursor:pointer;font-size:13px;padding:0 3px}
+/* ── toggle ── */
+.toggle-row{display:flex;align-items:center;gap:8px;margin-top:10px}
+.toggle{position:relative;width:34px;height:18px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;inset:0;background:#cbd5e0;border-radius:9px;cursor:pointer;transition:.2s}
+.toggle-slider:before{content:'';position:absolute;width:14px;height:14px;left:2px;top:2px;background:#fff;border-radius:50%;transition:.2s}
+.toggle input:checked+.toggle-slider{background:var(--blue2)}
+.toggle input:checked+.toggle-slider:before{transform:translateX(16px)}
+.toggle-label{font-size:11px;font-weight:600;color:var(--text2)}
+/* ── calc button ── */
+.btn-calc{margin:14px 18px;padding:11px;background:var(--blue);color:#fff;border:none;border-radius:7px;font-size:13px;font-weight:700;cursor:pointer;letter-spacing:.02em;transition:background .15s}
+.btn-calc:hover{background:var(--blue2)}
+/* ── main header ── */
+.main-header{background:var(--bg2);border-bottom:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+.main-header h2{font-size:16px;font-weight:700;color:var(--blue)}
+.main-header p{font-size:12px;color:var(--text3);margin-top:1px}
+.btn-export{padding:8px 18px;background:var(--gold);color:#fff;border:none;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;letter-spacing:.02em}
+.btn-export:hover{background:#b8922e}
+/* ── sections ── */
+.section{padding:24px 28px;border-bottom:1px solid var(--border)}
+.sec-title{font-size:17px;font-weight:700;color:var(--blue);margin-bottom:6px;display:flex;align-items:center;gap:10px}
+.sec-num{background:var(--blue);color:#fff;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.sec-desc{font-size:12px;color:var(--text3);margin-bottom:18px}
+/* ── KPI grid ── */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.kpi-box{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:14px 16px}
+.kpi-box .k-label{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.kpi-box .k-val{font-size:18px;font-weight:700;color:var(--text)}
+.kpi-box.pos .k-val{color:var(--green)}
+.kpi-box.neg .k-val{color:var(--red)}
+.kpi-box.gold .k-val{color:var(--gold)}
+.kpi-box.blue .k-val{color:var(--blue)}
+/* ── tables ── */
+.tbl-wrap{overflow-x:auto;margin:12px 0}
+table.data{width:100%;border-collapse:collapse;font-size:12px}
+table.data th{background:var(--blue);color:#fff;padding:7px 10px;text-align:right;font-weight:600;white-space:nowrap}
+table.data th:first-child{text-align:left}
+table.data td{padding:5px 10px;text-align:right;border-bottom:1px solid var(--border);color:var(--text)}
+table.data td:first-child{text-align:left;font-weight:500}
+table.data tr:hover td{background:#f8fafc}
+table.data tr.tr-sub td{background:var(--bg3);font-weight:700;color:var(--blue)}
+table.data tr.tr-ebitda td{background:#fdf8ec;font-weight:700;color:var(--gold)}
+table.data tr.tr-net td{background:#f0fdf4;font-weight:700;color:var(--green)}
+table.data tr.tr-neg td{color:var(--red)}
+table.data .td-neg{color:var(--red)}
+table.data .td-pos{color:var(--green)}
+table.data .td-gold{color:var(--gold);font-weight:700}
+/* ── charts ── */
+.chart-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:14px 0}
+.chart-box{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:14px}
+.chart-box h4{font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px}
+.chart-box canvas{max-height:220px}
+.chart-single{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:14px;margin:14px 0}
+.chart-single h4{font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px}
+.chart-single canvas{max-height:200px}
+/* ── narrative fields ── */
+.narr-block{background:#f8fafc;border:1px solid var(--border);border-left:3px solid var(--blue);border-radius:6px;padding:14px;margin:14px 0}
+.narr-block label{font-size:11px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+.narr-block textarea{background:#fff;font-size:12px;min-height:80px;border-color:#c9d5e8}
+/* ── DSCR indicator ── */
+.dscr-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.dscr-chip{padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700}
+.dscr-ok{background:#dcfce7;color:var(--green)}
+.dscr-warn{background:#fef9c3;color:#854d0e}
+.dscr-bad{background:#fee2e2;color:var(--red)}
+/* ── escenarios ── */
+.esc-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:14px 0}
+.esc-card{border:1px solid var(--border);border-radius:8px;padding:14px}
+.esc-card.base{border-color:var(--blue);background:var(--blue-light)}
+.esc-card.pes{border-color:var(--orange);background:#fff7ed}
+.esc-card.cri{border-color:var(--red);background:#fff5f5}
+.esc-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.esc-card.base .esc-label{color:var(--blue)}
+.esc-card.pes .esc-label{color:var(--orange)}
+.esc-card.cri .esc-label{color:var(--red)}
+.esc-kpi{margin-bottom:4px;display:flex;justify-content:space-between;font-size:11px}
+.esc-kpi .ek{color:var(--text3)}
+.esc-kpi .ev{font-weight:700}
+/* ── alert ── */
+.alert{padding:10px 14px;border-radius:6px;font-size:12px;margin:8px 0;display:flex;align-items:center;gap:8px}
+.alert-ok{background:#dcfce7;color:#166534;border:1px solid #86efac}
+.alert-err{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}
+.alert-warn{background:#fef9c3;color:#854d0e;border:1px solid #fde68a}
+/* ── wacc box ── */
+.wacc-box{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:16px;margin:12px 0}
+.wacc-box h4{font-size:12px;font-weight:700;color:var(--blue);margin-bottom:10px}
+.wacc-row{display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-bottom:1px solid var(--border)}
+.wacc-row:last-child{border:none;font-weight:700;color:var(--blue);font-size:13px}
+/* ── estacionalidad ── */
+.season-grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin-top:8px}
+/* ── nav tabs ── */
+.main-nav{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 28px;display:flex;gap:0;overflow-x:auto}
+.nav-tab{padding:10px 16px;font-size:12px;font-weight:600;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:.15s}
+.nav-tab:hover{color:var(--blue)}
+.nav-tab.active{color:var(--blue);border-bottom-color:var(--blue)}
+/* hide sections */
+.section{display:none}
+.section.active{display:block}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════ PASSWORD GATE ══════════════════ -->
+<div id="pw-gate" style="display:none;position:fixed;inset:0;z-index:99999;background:linear-gradient(135deg,#1e3a5f 0%,#2a5298 100%);align-items:center;justify-content:center;font-family:'Inter',system-ui,sans-serif">
+  <div style="background:#fff;border-radius:16px;padding:48px 56px;max-width:400px;width:90%;box-shadow:0 24px 64px rgba(0,0,0,.35);text-align:center">
+    <div style="font-size:48px;margin-bottom:16px">📊</div>
+    <h1 style="font-size:20px;font-weight:700;color:#1e3a5f;margin-bottom:6px">Plan Financiero Pro</h1>
+    <p style="font-size:13px;color:#6b7280;margin-bottom:32px">Introduce la contraseña para acceder</p>
+    <input id="pw-input" type="password" placeholder="Contraseña" autocomplete="current-password"
+      style="width:100%;padding:11px 16px;border:2px solid #dde3ec;border-radius:8px;font-size:14px;outline:none;transition:border .2s;margin-bottom:12px"
+      onfocus="this.style.borderColor='#2a5298'" onblur="this.style.borderColor='#dde3ec'"
+      onkeydown="if(event.key==='Enter')checkPw()">
+    <button onclick="checkPw()" style="width:100%;padding:12px;background:#1e3a5f;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;transition:background .2s"
+      onmouseover="this.style.background='#2a5298'" onmouseout="this.style.background='#1e3a5f'">Acceder</button>
+    <div id="pw-err" style="color:#dc2626;font-size:12px;margin-top:10px;min-height:16px"></div>
+    <p style="font-size:11px;color:#9ca3af;margin-top:24px">Universidad de Castilla-La Mancha</p>
+  </div>
+</div>
+
+<div id="app-wrapper" style="display:none">
+<div class="app">
+
+<!-- ══════════════════ SIDEBAR ══════════════════ -->
+<div class="sidebar">
+<div class="sb-header">
+  <h1>📊 Plan Financiero Pro</h1>
+  <p>Herramienta profesional · Español</p>
+</div>
+
+<!-- 0. Identificación -->
+<div class="sb-group open" id="grp0">
+  <div class="sb-group-title" onclick="toggleGrp('grp0')">0. Identificación del proyecto <span class="arrow">▼</span></div>
+  <div class="sb-group-body">
+    <label>Nombre del proyecto / empresa</label>
+    <input type="text" id="s_nombre" value="Proyecto Ejemplo S.L.">
+    <label>Promotor / equipo</label>
+    <input type="text" id="s_promotor" value="Juan García">
+    <label>Sector / actividad</label>
+    <input type="text" id="s_sector" value="Servicios profesionales">
+    <label>Fecha del plan</label>
+    <input type="date" id="s_fecha">
+    <label>Horizonte de análisis</label>
+    <select id="s_horizonte">
+      <option value="3">3 años</option>
+      <option value="5" selected>5 años</option>
+      <option value="7">7 años</option>
+      <option value="10">10 años</option>
+    </select>
+  </div>
+</div>
+
+<!-- 1. Inversión -->
+<div class="sb-group open" id="grp1">
+  <div class="sb-group-title" onclick="toggleGrp('grp1')">1. Inversión inicial <span class="arrow">▼</span></div>
+  <div class="sb-group-body">
+    <table class="dyn-table" id="tbl-inv">
+      <thead><tr><th>Concepto</th><th>Importe €</th><th>Vida</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <button class="btn-add" onclick="addInv()">+ Añadir activo</button>
+    <label>Existencias iniciales (€)</label>
+    <input type="number" id="s_exist" value="0" min="0">
+    <label>Tesorería mínima operativa (€)</label>
+    <input type="number" id="s_tesMin" value="10000" min="0">
+    <label>Otros activos corrientes (€)</label>
+    <input type="number" id="s_otrosAC" value="0" min="0">
+  </div>
+</div>
+
+<!-- 2. Financiación -->
+<div class="sb-group open" id="grp2">
+  <div class="sb-group-title" onclick="toggleGrp('grp2')">2. Estructura de financiación <span class="arrow">▼</span></div>
+  <div class="sb-group-body">
+    <label>Capital social / equity (€)</label>
+    <input type="number" id="s_equity" value="20000" min="0">
+    <label>Subvenciones no reembolsables (€)</label>
+    <input type="number" id="s_subv" value="0" min="0">
+    <div style="margin-top:12px;font-size:11px;font-weight:700;color:var(--blue)">Préstamo tramo 1</div>
+    <div class="row2">
+      <div><label>Importe (€)</label><input type="number" id="s_d1imp" value="20000"></div>
+      <div><label>Interés %</label><input type="number" id="s_d1int" value="5" step="0.1"></div>
+    </div>
+    <div class="row2">
+      <div><label>Plazo (años)</label><input type="number" id="s_d1pla" value="5" min="1"></div>
+      <div><label>Carencia (años)</label><input type="number" id="s_d1car" value="0" min="0"></div>
+    </div>
+    <div class="toggle-row" style="margin-top:12px">
+      <label class="toggle"><input type="checkbox" id="tog_d2" onchange="toggleDeuda2()"><span class="toggle-slider"></span></label>
+      <span class="toggle-label">Añadir préstamo tramo 2</span>
+    </div>
+    <div id="div_d2" style="display:none">
+      <div style="margin-top:8px;font-size:11px;font-weight:700;color:var(--blue)">Préstamo tramo 2</div>
+      <div class="row2">
+        <div><label>Importe (€)</label><input type="number" id="s_d2imp" value="0"></div>
+        <div><label>Interés %</label><input type="number" id="s_d2int" value="6" step="0.1"></div>
+      </div>
+      <div class="row2">
+        <div><label>Plazo (años)</label><input type="number" id="s_d2pla" value="5" min="1"></div>
+        <div><label>Carencia (años)</label><input type="number" id="s_d2car" value="0" min="0"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 3. Ingresos -->
+<div class="sb-group open" id="grp3">
+  <div class="sb-group-title" onclick="toggleGrp('grp3')">3. Proyección de ingresos <span class="arrow">▼</span></div>
+  <div class="sb-group-body">
+    <table class="dyn-table" id="tbl-ing">
+      <thead><tr><th>Línea</th><th>Año 1 €</th><th>Crec %</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <button class="btn-add" onclick="addIng()">+ Añadir línea</button>
+  </div>
+</div>
+
+<!-- 4. Costes -->
+<div class="sb-group" id="grp4">
+  <div class="sb-group-title" onclick="toggleGrp('grp4')">4. Costes operativos <span class="arrow">▼</span></div>
+  <div class="sb-group-body">
+    <label>Coste directo / coste ventas (% s/ ingresos)</label>
+    <input type="number" id="s_cvPct" value="30" min="0" max="100" step="0.5">
+    <div style="margin-top:10px;font-size:11px;font-weight:700;color:var(--blue)">Personal</div>
+    <table class="dyn-table" id="tbl-per">
+      <thead><tr><th>Departamento</th><th>Coste €/año</th><th>Crec %</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <button class="btn-add" onclick="addPer()">+ Añadir partida personal</button>
+    <div style="margin-top:10px;font-size:11px;font-weight:700;color:var(--blue)">Otros gastos fijos</div>
+    <div class="row2">
+      <div><label>Alquiler €/año</label><input type="number" id="s_alq" value="6000"></div>
+      <div><label>Crec % anual</label><input type="number" id="s_alqG" value="2" step="0.5"></div>
+    </div>
+    <div class="row2">
+      <div><label>Suministros €/año</label><input type="number" id="s_sum" value="2000"></div>
+      <div><label>Crec % anual</label><input type="number" id="s_sumG" value="2" step="0.5"></div>
+    </div>
+    <div class="row2">
+      <div><label>Marketing €/año</label><input type="number" id="s_mkt" value="3000"></div>
+      <div><label>Crec % anual</label><input type="number" id="s_mktG" value="5" step="0.5"></div>
+    </div>
+    <div class="row2">
+      <div><label>Otros gastos €/año</label><input type="number" id="s_otr" value="0"></div>
+      <div><label>Crec % anual</label><input type="number" id="s_otrG" value="2" step="0.5"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 5. Capital circulante -->
+<div class="sb-group" id="grp5">
+  <div class="sb-group-title" onclick="toggleGrp('grp5')">5. Capital circulante (NOF) <span class="arrow">▼</span></div>
+  <div class="sb-group-body">
+    <label>PM Cobro (días)</label>
+    <input type="number" id="s_pmc" value="30" min="0">
+    <label>PM Almacén / existencias (días)</label>
+    <input type="number" id="s_pme" value="0" min="0">
+    <label>PM Pago a proveedores (días)</label>
+    <input type="number" id="s_pmp" value="30" min="0">
+  </div>
+</div>
+
+<!-- 6. Parámetros financieros -->
+<div class="sb-group" id="grp6">
+  <div class="sb-group-title" onclick="toggleGrp('grp6')">6. Parámetros financieros <span class="arrow">▼</span></div>
+  <div class="sb-group-body">
+    <div class="row2">
+      <div><label>Tipo IS (%)</label><input type="number" id="s_is" value="25" step="0.5"></div>
+      <div><label>% Reservas</label><input type="number" id="s_res" value="60" step="5"></div>
+    </div>
+    <div style="margin-top:10px;font-size:11px;font-weight:700;color:var(--blue)">CAPM / WACC</div>
+    <div class="row2">
+      <div><label>Rf (%)</label><input type="number" id="s_rf" value="3" step="0.1"></div>
+      <div><label>Prima Rm-Rf (%)</label><input type="number" id="s_rm" value="5" step="0.1"></div>
+    </div>
+    <div class="row2">
+      <div><label>Beta sector</label><input type="number" id="s_beta" value="0.9" step="0.05"></div>
+      <div><label>Prima específica %</label><input type="number" id="s_prim" value="2" step="0.5"></div>
+    </div>
+    <div style="margin-top:10px;font-size:11px;font-weight:700;color:var(--blue)">Valor terminal</div>
+    <label>Método</label>
+    <select id="s_vtMet" onchange="toggleVT()">
+      <option value="multiple" selected>Múltiplo EV/EBITDA</option>
+      <option value="gordon">Gordon Growth (g perpetuo)</option>
+      <option value="none">No calcular</option>
+    </select>
+    <div id="div_vt_mult">
+      <label>Múltiplo EV/EBITDA (x)</label>
+      <input type="number" id="s_vtMult" value="5" step="0.5" min="1">
+    </div>
+    <div id="div_vt_gordon" style="display:none">
+      <label>Tasa crecimiento perpetuo g (%)</label>
+      <input type="number" id="s_vtG" value="2" step="0.1">
+    </div>
+  </div>
+</div>
+
+<!-- 7. Sensibilidad -->
+<div class="sb-group" id="grp7">
+  <div class="sb-group-title" onclick="toggleGrp('grp7')">7. Variables de sensibilidad <span class="arrow">▼</span></div>
+  <div class="sb-group-body">
+    <div style="font-size:11px;color:var(--text3);margin-bottom:8px">Variación respecto al escenario base</div>
+    <table class="dyn-table">
+      <thead><tr><th>Variable</th><th>Pesimista</th><th>Crisis</th></tr></thead>
+      <tbody>
+        <tr><td>Ventas (%)</td><td><input type="number" id="sv_vP" value="-15" style="width:56px"></td><td><input type="number" id="sv_vC" value="-30" style="width:56px"></td></tr>
+        <tr><td>Precio (%)</td><td><input type="number" id="sv_pP" value="-5" style="width:56px"></td><td><input type="number" id="sv_pC" value="-15" style="width:56px"></td></tr>
+        <tr><td>Costes dir (%)</td><td><input type="number" id="sv_cP" value="5" style="width:56px"></td><td><input type="number" id="sv_cC" value="15" style="width:56px"></td></tr>
+        <tr><td>PMC (+días)</td><td><input type="number" id="sv_mP" value="15" style="width:56px"></td><td><input type="number" id="sv_mC" value="30" style="width:56px"></td></tr>
+        <tr><td>Interés (+pp)</td><td><input type="number" id="sv_iP" value="1" style="width:56px" step="0.25"></td><td><input type="number" id="sv_iC" value="2" style="width:56px" step="0.25"></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<button class="btn-calc" onclick="calc()">▶ Calcular plan financiero</button>
+<div style="padding:4px 18px 4px;text-align:center">
+  <button onclick="clearSession()" style="background:none;border:none;color:var(--text3);font-size:11px;cursor:pointer;text-decoration:underline">🗑 Borrar datos y empezar de nuevo</button>
+</div>
+<div style="padding:2px 18px 16px;font-size:11px;color:var(--text3);text-align:center" id="ls-status">Los datos se guardan automáticamente</div>
+</div><!-- /sidebar -->
+
+<!-- ══════════════════ MAIN ══════════════════ -->
+<div class="main">
+<div class="main-header">
+  <div>
+    <h2 id="hdr-nombre">Plan Financiero Profesional</h2>
+    <p id="hdr-sub">Completa los datos en el panel izquierdo y pulsa Calcular</p>
+  </div>
+  <button class="btn-export" onclick="exportReport()">⬇ Exportar informe</button>
+</div>
+
+<!-- NAV TABS -->
+<div class="main-nav">
+  <div class="nav-tab active" onclick="showTab(0)">Resumen ejecutivo</div>
+  <div class="nav-tab" onclick="showTab(1)">Inversión y financiación</div>
+  <div class="nav-tab" onclick="showTab(2)">Ingresos</div>
+  <div class="nav-tab" onclick="showTab(3)">Cuenta de resultados</div>
+  <div class="nav-tab" onclick="showTab(4)">Balance</div>
+  <div class="nav-tab" onclick="showTab(5)">Flujos de caja</div>
+  <div class="nav-tab" onclick="showTab(6)">Viabilidad y valoración</div>
+  <div class="nav-tab" onclick="showTab(7)">Riesgos y sensibilidad</div>
+  <div class="nav-tab" onclick="showTab(8)">Decisiones estratégicas</div>
+</div>
+
+<!-- ── SECCIÓN 0: RESUMEN EJECUTIVO ── -->
+<div class="section active" id="sec0">
+  <div class="sec-title"><span class="sec-num">0</span> Resumen ejecutivo</div>
+  <div class="sec-desc">Indicadores clave del plan financiero</div>
+  <div class="kpi-grid" id="kpi-grid"></div>
+  <div class="narr-block">
+    <label>Descripción del negocio y propuesta de valor</label>
+    <textarea id="n_desc" rows="4" placeholder="Describe el negocio, el producto o servicio, el mercado objetivo y la propuesta de valor diferencial..."></textarea>
+  </div>
+  <div class="narr-block">
+    <label>Ventajas competitivas y factores clave de éxito</label>
+    <textarea id="n_vent" rows="3" placeholder="Indica las principales ventajas competitivas y los factores que aseguran el éxito del proyecto..."></textarea>
+  </div>
+</div>
+
+<!-- ── SECCIÓN 1: INVERSIÓN ── -->
+<div class="section" id="sec1">
+  <div class="sec-title"><span class="sec-num">1</span> Inversión y financiación</div>
+  <div class="sec-desc">Detalle de la inversión inicial y estructura de financiación</div>
+  <div class="tbl-wrap"><table class="data" id="tbl-inv-res"></table></div>
+  <div class="chart-row">
+    <div class="chart-box"><h4>Estructura de financiación</h4><canvas id="ch-financ"></canvas></div>
+    <div class="chart-box"><h4>Amortización de deuda</h4><canvas id="ch-deuda"></canvas></div>
+  </div>
+  <div class="tbl-wrap"><table class="data" id="tbl-amort-deuda"></table></div>
+  <div class="narr-block">
+    <label>Justificación de la inversión y estructura de financiación</label>
+    <textarea id="n_inv" rows="4" placeholder="Justifica las decisiones de inversión y la estructura de financiación elegida..."></textarea>
+  </div>
+</div>
+
+<!-- ── SECCIÓN 2: INGRESOS ── -->
+<div class="section" id="sec2">
+  <div class="sec-title"><span class="sec-num">2</span> Proyección de ingresos</div>
+  <div class="sec-desc">Evolución de ingresos por línea de negocio</div>
+  <div class="tbl-wrap"><table class="data" id="tbl-ing-res"></table></div>
+  <div class="chart-single"><h4>Ingresos por línea (€)</h4><canvas id="ch-ing"></canvas></div>
+  <div class="narr-block">
+    <label>Hipótesis de ingresos y base de mercado</label>
+    <textarea id="n_ing1" rows="3" placeholder="Describe la base de mercado, el tamaño del mercado accesible y cómo se han estimado los ingresos del año 1..."></textarea>
+  </div>
+  <div class="narr-block">
+    <label>Justificación de las tasas de crecimiento</label>
+    <textarea id="n_ing2" rows="3" placeholder="Explica los factores que sustentan las tasas de crecimiento proyectadas..."></textarea>
+  </div>
+</div>
+
+<!-- ── SECCIÓN 3: CUENTA DE RESULTADOS ── -->
+<div class="section" id="sec3">
+  <div class="sec-title"><span class="sec-num">3</span> Cuenta de resultados</div>
+  <div class="sec-desc">PyG proyectada — horizonte completo</div>
+  <div class="tbl-wrap"><table class="data" id="tbl-pyg"></table></div>
+  <div class="chart-single"><h4>EBITDA y Resultado neto (€)</h4><canvas id="ch-pyg"></canvas></div>
+  <div class="narr-block">
+    <label>Análisis de la cuenta de resultados</label>
+    <textarea id="n_pyg" rows="4" placeholder="Comenta la evolución de márgenes, la rentabilidad esperada y los factores que condicionan el resultado..."></textarea>
+  </div>
+</div>
+
+<!-- ── SECCIÓN 4: BALANCE ── -->
+<div class="section" id="sec4">
+  <div class="sec-title"><span class="sec-num">4</span> Balance proyectado</div>
+  <div class="sec-desc">Activo, pasivo y patrimonio neto</div>
+  <div id="bal-check"></div>
+  <div class="tbl-wrap"><table class="data" id="tbl-bal"></table></div>
+  <div class="narr-block">
+    <label>Evolución del balance y posición financiera</label>
+    <textarea id="n_bal" rows="3" placeholder="Analiza la evolución del balance, el crecimiento del patrimonio neto y la solidez financiera del proyecto..."></textarea>
+  </div>
+</div>
+
+<!-- ── SECCIÓN 5: FLUJOS ── -->
+<div class="section" id="sec5">
+  <div class="sec-title"><span class="sec-num">5</span> Flujos de caja</div>
+  <div class="sec-desc">Flujo operativo, de inversión y de financiación</div>
+  <div class="tbl-wrap"><table class="data" id="tbl-fcf"></table></div>
+  <div class="chart-single"><h4>Flujo de caja neto por año (€)</h4><canvas id="ch-fcf"></canvas></div>
+  <div class="narr-block">
+    <label>Análisis de la generación de caja</label>
+    <textarea id="n_fcf" rows="3" placeholder="Comenta la capacidad de generación de caja del negocio, el período de recuperación y la sostenibilidad del proyecto..."></textarea>
+  </div>
+</div>
+
+<!-- ── SECCIÓN 6: VIABILIDAD ── -->
+<div class="section" id="sec6">
+  <div class="sec-title"><span class="sec-num">6</span> Viabilidad y valoración</div>
+  <div class="sec-desc">VAN, TIR, DSCR, WACC, EVA y valor terminal</div>
+  <div class="kpi-grid" id="kpi-viab"></div>
+  <div class="tbl-wrap"><table class="data" id="tbl-viab"></table></div>
+  <div class="chart-single"><h4>DSCR por año (referencia 1,2x)</h4><canvas id="ch-dscr"></canvas></div>
+  <div id="wacc-detail"></div>
+  <div class="narr-block">
+    <label>Valoración y análisis de viabilidad</label>
+    <textarea id="n_viab" rows="4" placeholder="Interpreta los indicadores de viabilidad, el valor del proyecto y la rentabilidad para los inversores..."></textarea>
+  </div>
+</div>
+
+<!-- ── SECCIÓN 7: RIESGOS ── -->
+<div class="section" id="sec7">
+  <div class="sec-title"><span class="sec-num">7</span> Riesgos y sensibilidad</div>
+  <div class="sec-desc">Análisis de escenarios adversos</div>
+  <div class="esc-grid" id="esc-cards"></div>
+  <div class="tbl-wrap"><table class="data" id="tbl-sens"></table></div>
+  <div class="narr-block">
+    <label>Análisis de riesgos y factores mitigantes</label>
+    <textarea id="n_rie1" rows="3" placeholder="Identifica los principales riesgos del proyecto y las medidas de mitigación previstas..."></textarea>
+  </div>
+  <div class="narr-block">
+    <label>Capacidad de repago en escenario adverso</label>
+    <textarea id="n_rie2" rows="3" placeholder="Analiza la capacidad del proyecto para hacer frente al servicio de la deuda en los escenarios pesimista y de crisis..."></textarea>
+  </div>
+</div>
+
+<!-- ── SECCIÓN 8: ESTRATEGIA ── -->
+<div class="section" id="sec8">
+  <div class="sec-title"><span class="sec-num">8</span> Decisiones estratégicas</div>
+  <div class="sec-desc">Estructura de capital, dividendos y horizonte de desinversión</div>
+  <div class="tbl-wrap"><table class="data" id="tbl-estrat"></table></div>
+  <div class="narr-block">
+    <label>Estructura de capital y política financiera</label>
+    <textarea id="n_est1" rows="3" placeholder="Justifica la estructura de capital elegida y la política de dividendos..."></textarea>
+  </div>
+  <div class="narr-block">
+    <label>Plan de salida / horizonte de desinversión</label>
+    <textarea id="n_est2" rows="3" placeholder="Describe el horizonte temporal del proyecto y el plan de salida para los inversores..."></textarea>
+  </div>
+  <div class="narr-block">
+    <label>Conclusiones y recomendaciones</label>
+    <textarea id="n_conc" rows="4" placeholder="Resume las principales conclusiones del plan financiero y las recomendaciones para los financiadores..."></textarea>
+  </div>
+</div>
+
+</div><!-- /main -->
+</div><!-- /app -->
+</div><!-- /app-wrapper -->
+
+<script>
+// ═══════════════════════════════════════════════════════════
+//  ESTADO Y DATOS DINÁMICOS
+// ═══════════════════════════════════════════════════════════
+let N = 5;
+let invRows = [], ingRows = [], perRows = [];
+let charts = {};
+
+// Formatters
+const fmt  = v => isNaN(v)||v===null ? '—' : (v<0?'-':'') + Math.abs(Math.round(v)).toLocaleString('es-ES') + ' €';
+const fmtN = v => isNaN(v)||v===null ? '—' : (v<0?'-':'') + Math.abs(Math.round(v)).toLocaleString('es-ES');
+const fmtP = v => isNaN(v)||v===null ? '—' : (v*100).toFixed(1) + '%';
+const fmtPn= v => isNaN(v)||v===null ? '—' : v.toFixed(1) + '%';
+const fmtX = v => isNaN(v)||v===null ? '—' : v.toFixed(2) + 'x';
+const g = id => document.getElementById(id);
+const gv = id => { const e=g(id); return e ? parseFloat(e.value)||0 : 0; };
+const gs = id => { const e=g(id); return e ? (e.value||'') : ''; };
+
+// ── Tabs ──
+function showTab(i){
+  document.querySelectorAll('.section').forEach((s,j)=>{s.classList.toggle('active',j===i);});
+  document.querySelectorAll('.nav-tab').forEach((t,j)=>{t.classList.toggle('active',j===i);});
+}
+
+// ── Sidebar groups ──
+function toggleGrp(id){g(id).classList.toggle('open')}
+
+// ── Dynamic table: inversión ──
+function buildInv(){
+  const tb = g('tbl-inv').querySelector('tbody'); tb.innerHTML='';
+  invRows.forEach((r,i)=>{
+    tb.innerHTML+=`<tr>
+      <td><input type="text" value="${r.nombre}" oninput="invRows[${i}].nombre=this.value" style="width:90px"></td>
+      <td><input type="number" value="${r.imp}" oninput="invRows[${i}].imp=parseFloat(this.value)||0" style="width:64px"></td>
+      <td><input type="number" value="${r.vida}" oninput="invRows[${i}].vida=parseFloat(this.value)||1" style="width:36px" min="1"></td>
+      <td><button class="btn-del" onclick="invRows.splice(${i},1);buildInv()">✕</button></td>
+    </tr>`;
+  });
+}
+function addInv(){invRows.push({nombre:'Activo',imp:0,vida:5});buildInv();}
+
+// ── Dynamic table: ingresos ──
+function buildIng(){
+  const tb = g('tbl-ing').querySelector('tbody'); tb.innerHTML='';
+  ingRows.forEach((r,i)=>{
+    tb.innerHTML+=`<tr>
+      <td><input type="text" value="${r.nombre}" oninput="ingRows[${i}].nombre=this.value" style="width:80px"></td>
+      <td><input type="number" value="${r.base}" oninput="ingRows[${i}].base=parseFloat(this.value)||0" style="width:68px"></td>
+      <td><input type="number" value="${r.g}" oninput="ingRows[${i}].g=parseFloat(this.value)||0" style="width:40px" step="0.5"></td>
+      <td><button class="btn-del" onclick="ingRows.splice(${i},1);buildIng()">✕</button></td>
+    </tr>`;
+  });
+}
+function addIng(){ingRows.push({nombre:'Línea',base:0,g:5});buildIng();}
+
+// ── Dynamic table: personal ──
+function buildPer(){
+  const tb = g('tbl-per').querySelector('tbody'); tb.innerHTML='';
+  perRows.forEach((r,i)=>{
+    tb.innerHTML+=`<tr>
+      <td><input type="text" value="${r.nombre}" oninput="perRows[${i}].nombre=this.value" style="width:80px"></td>
+      <td><input type="number" value="${r.coste}" oninput="perRows[${i}].coste=parseFloat(this.value)||0" style="width:68px"></td>
+      <td><input type="number" value="${r.g}" oninput="perRows[${i}].g=parseFloat(this.value)||0" style="width:40px" step="0.5"></td>
+      <td><button class="btn-del" onclick="perRows.splice(${i},1);buildPer()">✕</button></td>
+    </tr>`;
+  });
+}
+function addPer(){perRows.push({nombre:'Departamento',coste:0,g:3});buildPer();}
+
+// ── Toggles ──
+function toggleDeuda2(){g('div_d2').style.display=g('tog_d2').checked?'block':'none';}
+function toggleVT(){
+  const m=gs('s_vtMet');
+  g('div_vt_mult').style.display=m==='multiple'?'block':'none';
+  g('div_vt_gordon').style.display=m==='gordon'?'block':'none';
+}
+
+// ── Destroy chart helper ──
+function destroyChart(id){if(charts[id]){charts[id].destroy();delete charts[id];}}
+
+// ═══════════════════════════════════════════════════════════
+//  LOCALSTORAGE — guardado y restauración automática
+// ═══════════════════════════════════════════════════════════
+const LS_KEY = 'pfp_v1';
+
+// IDs de todos los inputs simples del sidebar
+const SIMPLE_IDS = [
+  's_nombre','s_promotor','s_sector','s_fecha','s_horizonte',
+  's_exist','s_tesMin','s_otrosAC',
+  's_equity','s_subv','s_d1imp','s_d1int','s_d1pla','s_d1car',
+  's_d2imp','s_d2int','s_d2pla','s_d2car',
+  's_cvPct','s_alq','s_alqG','s_sum','s_sumG','s_mkt','s_mktG','s_otr','s_otrG',
+  's_pmc','s_pme','s_pmp',
+  's_is','s_res','s_rf','s_rm','s_beta','s_prim',
+  's_vtMet','s_vtMult','s_vtG',
+  'sv_vP','sv_vC','sv_pP','sv_pC','sv_cP','sv_cC','sv_mP','sv_mC','sv_iP','sv_iC',
+  'n_desc','n_vent','n_inv','n_ing1','n_ing2','n_pyg','n_bal','n_fcf','n_viab',
+  'n_rie1','n_rie2','n_est1','n_est2','n_conc'
+];
+
+function saveSession(){
+  try {
+    const data = {
+      simple: {},
+      tog_d2: document.getElementById('tog_d2').checked,
+      invRows: JSON.parse(JSON.stringify(invRows)),
+      ingRows: JSON.parse(JSON.stringify(ingRows)),
+      perRows: JSON.parse(JSON.stringify(perRows)),
+    };
+    SIMPLE_IDS.forEach(id=>{
+      const el=document.getElementById(id);
+      if(el) data.simple[id]=el.value;
+    });
+    localStorage.setItem(LS_KEY, JSON.stringify(data));
+    showSaveIndicator();
+  } catch(e){ /* localStorage puede fallar en privado — silencioso */ }
+}
+
+function loadSession(){
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if(!raw) return false;
+    const data = JSON.parse(raw);
+    // Inputs simples
+    SIMPLE_IDS.forEach(id=>{
+      const el=document.getElementById(id);
+      if(el && data.simple && data.simple[id]!==undefined) el.value=data.simple[id];
+    });
+    // Toggle deuda 2
+    if(data.tog_d2!==undefined){
+      document.getElementById('tog_d2').checked=data.tog_d2;
+      toggleDeuda2();
+    }
+    // Toggles dependientes
+    toggleVT();
+    // Tablas dinámicas
+    if(data.invRows) { invRows=data.invRows; buildInv(); }
+    if(data.ingRows) { ingRows=data.ingRows; buildIng(); }
+    if(data.perRows) { perRows=data.perRows; buildPer(); }
+    return true;
+  } catch(e){ return false; }
+}
+
+function clearSession(){
+  if(!confirm('¿Borrar todos los datos guardados y volver a los valores por defecto?')) return;
+  try { localStorage.removeItem(LS_KEY); } catch(e){}
+  location.reload();
+}
+
+// Indicador visual de guardado (aparece 1,5 s)
+function showSaveIndicator(){
+  let ind = document.getElementById('save-ind');
+  if(!ind){
+    ind = document.createElement('div');
+    ind.id='save-ind';
+    ind.style.cssText='position:fixed;bottom:14px;right:14px;background:#16a34a;color:#fff;'+
+      'padding:6px 14px;border-radius:20px;font-size:11px;font-weight:700;z-index:9999;'+
+      'opacity:0;transition:opacity .3s;pointer-events:none';
+    ind.textContent='✔ Guardado';
+    document.body.appendChild(ind);
+  }
+  ind.style.opacity='1';
+  clearTimeout(ind._t);
+  ind._t=setTimeout(()=>ind.style.opacity='0',1500);
+}
+
+// Autoguardado: escucha cambios en cualquier input/textarea/select de la página
+function setupAutosave(){
+  document.addEventListener('input', ()=>{ clearTimeout(window._asTimer); window._asTimer=setTimeout(saveSession,600); });
+  document.addEventListener('change', ()=>{ clearTimeout(window._asTimer); window._asTimer=setTimeout(saveSession,600); });
+}
+
+// ═══════════════════════════════════════════════════════════
+//  CÁLCULOS PRINCIPALES
+// ═══════════════════════════════════════════════════════════
+function calc(){
+  N = parseInt(gs('s_horizonte'))||5;
+  const yrs = Array.from({length:N},(_,i)=>i+1);
+
+  // ── Inputs básicos ──
+  const IS   = gv('s_is')/100;
+  const pRes = gv('s_res')/100;   // % a reservas
+  const rf   = gv('s_rf')/100;
+  const rm   = gv('s_rm')/100;
+  const beta = gv('s_beta');
+  const prim = gv('s_prim')/100;
+  const cvPct= gv('s_cvPct')/100;
+  const pmc  = gv('s_pmc');
+  const pme  = gv('s_pme');
+  const pmp  = gv('s_pmp');
+
+  // ── Inversión ──
+  const invActivos = invRows.map(r=>({...r,imp:parseFloat(r.imp)||0,vida:parseFloat(r.vida)||5}));
+  const invTotal   = invActivos.reduce((s,r)=>s+r.imp,0);
+  const existIni   = gv('s_exist');
+  const tesMin     = gv('s_tesMin');
+  const otrosAC    = gv('s_otrosAC');
+  const inversionTotal = invTotal + existIni + tesMin + otrosAC;
+
+  // ── Amortización inmovilizado ──
+  // dotAmo[y] = dotación año y (1-based)
+  const dotAmo = Array(N+1).fill(0);
+  const amoAcu = Array(N+1).fill(0); // acumulada
+  invActivos.forEach(r=>{
+    const cuota = r.vida>0 ? r.imp/r.vida : 0;
+    for(let y=1;y<=N;y++){
+      if(y<=r.vida) dotAmo[y]+=cuota;
+    }
+  });
+  for(let y=1;y<=N;y++) amoAcu[y]=amoAcu[y-1]+dotAmo[y];
+  const inmoNeto = y => invTotal - amoAcu[y];
+
+  // ── Financiación ──
+  const equity  = gv('s_equity');
+  const subv    = gv('s_subv');
+  const d1imp   = gv('s_d1imp');
+  const d1int   = gv('s_d1int')/100;
+  const d1pla   = gv('s_d1pla');
+  const d1car   = gv('s_d1car');
+  const d2act   = g('tog_d2').checked;
+  const d2imp   = d2act ? gv('s_d2imp') : 0;
+  const d2int   = gv('s_d2int')/100;
+  const d2pla   = gv('s_d2pla');
+  const d2car   = gv('s_d2car');
+  const totalDeuda = d1imp + d2imp;
+
+  // Función cuadro amortización préstamo (sistema francés con carencia)
+  function cuadroDeuda(imp,intAnual,plazo,carencia){
+    if(imp<=0) return Array(N+1).fill(0).map(()=>({cuota:0,interes:0,amort:0,pendiente:0}));
+    const rows = [];
+    let pend = imp;
+    // Cuota durante período normal
+    const cuotaN = intAnual>0
+      ? imp * intAnual * Math.pow(1+intAnual,plazo-carencia) / (Math.pow(1+intAnual,plazo-carencia)-1)
+      : imp/(plazo-carencia||1);
+    for(let y=1;y<=N;y++){
+      if(y>plazo){rows.push({cuota:0,interes:0,amort:0,pendiente:0});continue;}
+      const int = pend*intAnual;
+      let amort=0, cuota=0;
+      if(y<=carencia){ cuota=int; amort=0; }
+      else { cuota=Math.min(cuotaN,pend+pend*intAnual); amort=cuota-int; }
+      pend=Math.max(0,pend-amort);
+      rows.push({cuota,interes:int,amort,pendiente:pend});
+    }
+    return rows;
+  }
+  const cd1 = cuadroDeuda(d1imp,d1int,d1pla,d1car);
+  const cd2 = cuadroDeuda(d2imp,d2int,d2pla,d2car);
+
+  // Intereses y amortización deuda por año
+  const intDeuda = y => (cd1[y-1]?.interes||0) + (cd2[y-1]?.interes||0);
+  const amDeuda  = y => (cd1[y-1]?.amort||0)   + (cd2[y-1]?.amort||0);
+  const pendDeuda= y => (cd1[y-1]?.pendiente||0)+(cd2[y-1]?.pendiente||0);
+
+  // ── Ingresos ──
+  function ingYearLine(r,y){ return r.base * Math.pow(1+(r.g/100),y-1); }
+  const ingTot = y => ingRows.reduce((s,r)=>s+ingYearLine(r,y),0);
+
+  // ── Costes ──
+  const gasto = (base,g,y) => base * Math.pow(1+(g/100),y-1);
+  const perTot = y => perRows.reduce((s,r)=>s+gasto(r.coste,r.g,y),0);
+  const alqTot = y => gasto(gv('s_alq'),gv('s_alqG'),y);
+  const sumTot = y => gasto(gv('s_sum'),gv('s_sumG'),y);
+  const mktTot = y => gasto(gv('s_mkt'),gv('s_mktG'),y);
+  const otrTot = y => gasto(gv('s_otr'),gv('s_otrG'),y);
+  const gastGen= y => alqTot(y)+sumTot(y)+mktTot(y)+otrTot(y);
+
+  // ── PyG ──
+  const pyg = yrs.map(y=>{
+    const ing  = ingTot(y);
+    const cv   = ing * cvPct;
+    const mb   = ing - cv;
+    const per  = perTot(y);
+    const gg   = gastGen(y);
+    const ebitda = mb - per - gg;
+    const amo  = dotAmo[y];
+    const ebit = ebitda - amo;
+    const int  = intDeuda(y);
+    const ebt  = ebit - int;
+    const tax  = ebt>0 ? ebt*IS : 0;
+    const rn   = ebt - tax;
+    const divid= rn>0 ? rn*(1-pRes) : 0;
+    const res  = rn - divid;
+    return {y,ing,cv,mb,per,gg,ebitda,amo,ebit,int,ebt,tax,rn,divid,res};
+  });
+
+  // ── NOF ──
+  // NOF = (Clientes + Existencias - Proveedores)
+  // Clientes = ingTot(y)/365*pmc, Exist = cv/365*pme, Prov = cv/365*pmp
+  const nof = y =>{
+    const ing=ingTot(y), cv=ing*cvPct;
+    return (ing/365*pmc) + (cv/365*pme) - (cv/365*pmp);
+  };
+  const deltaNOF = y => nof(y) - (y===1 ? 0 : nof(y-1));
+
+  // ── Flujos de caja ──
+  const fcf = yrs.map(y=>{
+    const p=pyg[y-1];
+    const fOp  = p.rn + p.amo - deltaNOF(y);
+    const fInv = y===1 ? -inversionTotal : 0; // simplificado
+    const fFin = (y===1?(equity+d1imp+d2imp+subv):0) - amDeuda(y) - p.divid;
+    const fNeto= fOp+fInv+fFin;
+    return {y,fOp,fInv,fFin,fNeto};
+  });
+  let tesAcu = [0];
+  fcf.forEach(f=>tesAcu.push(tesAcu[tesAcu.length-1]+f.fNeto));
+
+  // FCF libre del proyecto (para VAN/TIR)
+  const fcLibre = [-inversionTotal, ...yrs.map(y=>fcf[y-1].fOp)];
+
+  // ── WACC / Ke ──
+  const ke    = rf + beta*(rm) + prim;
+  const kd    = d1int; // tipo deuda tramo 1 como referencia
+  const E     = equity;
+  const D     = totalDeuda;
+  const V     = E + D;
+  const wacc  = V>0 ? (E/V)*ke + (D/V)*kd*(1-IS) : ke;
+
+  // ── Valor terminal ──
+  const met = gs('s_vtMet');
+  const lastEbitda = pyg[N-1].ebitda;
+  const lastFCF    = fcLibre[N];
+  let vt = 0;
+  if(met==='multiple'){ vt = lastEbitda * gv('s_vtMult'); }
+  else if(met==='gordon'){ const g2=gv('s_vtG')/100; vt = wacc>g2 ? lastFCF*(1+g2)/(wacc-g2) : 0; }
+  const vtDesc = vt / Math.pow(1+wacc,N);
+
+  // ── VAN / TIR (Newton-Raphson) ──
+  function calcVAN(tasa,flujos){ return flujos.reduce((s,f,i)=>s+f/Math.pow(1+tasa,i),0)+vtDesc; }
+  function calcTIR(flujos){
+    let r=0.1;
+    for(let i=0;i<100;i++){
+      const f=flujos.reduce((s,v,j)=>s+v/Math.pow(1+r,j),0);
+      const df=flujos.reduce((s,v,j)=>s-j*v/Math.pow(1+r,j+1),0);
+      if(Math.abs(df)<1e-12) break;
+      const nr=r-f/df;
+      if(Math.abs(nr-r)<1e-8){r=nr;break;}
+      r=nr;
+    }
+    return r;
+  }
+  const van  = calcVAN(wacc,fcLibre);
+  const tir  = calcTIR(fcLibre);
+
+  // TIR equity (flujos después deuda)
+  const fcEq = [-(equity+subv), ...yrs.map(y=>fcf[y-1].fOp - amDeuda(y))];
+  const tirEq = calcTIR(fcEq);
+
+  // Payback
+  let payback=-1, paybackD=-1, cumSum=0, cumSumD=0;
+  fcLibre.slice(1).forEach((f,i)=>{
+    cumSum+=f; if(cumSum>=0&&payback<0) payback=i+1;
+    cumSumD+=f/Math.pow(1+wacc,i+1); if(cumSumD>=0&&paybackD<0) paybackD=i+1;
+  });
+
+  // ── DSCR ──
+  const dscr = y=>{ const sd=intDeuda(y)+amDeuda(y); return sd>0?pyg[y-1].ebitda/sd:99; };
+  const dscrMin = Math.min(...yrs.map(y=>dscr(y)));
+
+  // Ratio D/EBITDA
+  const dEbitda = y => pyg[y-1].ebitda>0 ? pendDeuda(y)/pyg[y-1].ebitda : 99;
+
+  // Cobertura intereses
+  const covInt = y => intDeuda(y)>0 ? pyg[y-1].ebit/intDeuda(y) : 99;
+
+  // Punto equilibrio (ventas mínimas para EBITDA=0)
+  const peq = y =>{
+    const p=pyg[y-1];
+    const cf=p.per+p.gg; // costes fijos
+    const cv_pct=cvPct;
+    return cv_pct<1 ? cf/(1-cv_pct) : 0;
+  };
+
+  // ── EVA ──
+  const eva = y =>{
+    const noplat = pyg[y-1].ebit*(1-IS);
+    const capInv  = invTotal + nof(y);
+    return noplat - wacc*capInv;
+  };
+
+  // ── Balance ──
+  // Lógica correcta: PN y Pasivo se calculan de forma independiente.
+  // Tesorería = variable de cierre que hace cuadrar Activo = Pasivo.
+  //
+  // PN cierre año Y:
+  //   Capital + Subv (constante)
+  //   + Reservas acumuladas de años 1..Y-1 (res[y-1] se incorpora como reserva al año siguiente)
+  //   + Resultado neto del año Y (aún no distribuido)
+  //
+  // resAcuArr[y] = reservas incorporadas AL INICIO del año y+1
+  const resAcuArr = [0];
+  for(let y=1;y<=N;y++) resAcuArr[y] = resAcuArr[y-1] + pyg[y-1].res;
+
+  const bal = yrs.map(y=>{
+    // Pasivo conocido
+    const rn         = pyg[y-1].rn;
+    const reservasAcu= resAcuArr[y-1];         // reservas de años anteriores al cerrar el año y
+    const pn         = equity + subv + reservasAcu + rn;
+    const deuda      = pendDeuda(y);
+    const prov       = ingTot(y)*cvPct/365*pmp;
+    const totalPas   = pn + deuda + prov;
+
+    // Activo conocido (excepto tesorería)
+    const inmoN = inmoNeto(y);
+    const exist = gv('s_exist');
+    const clien = ingTot(y)/365*pmc;
+
+    // Tesorería como variable de cierre: T = Pasivo - (Inmo + Exist + Clien)
+    const tes   = totalPas - inmoN - exist - clien;
+
+    const activo = inmoN + exist + clien + tes;  // = totalPas siempre
+    const diff   = Math.abs(activo - totalPas);
+
+    return {y, inmoN, exist, clien, tes, activo,
+            pn, equity: equity+subv, reservasAcu, rn,
+            deuda, prov, pasivo: totalPas, diff};
+  });
+
+  // ════════════════════════════════════════════════════════
+  //  RENDER
+  // ════════════════════════════════════════════════════════
+
+  // Header
+  g('hdr-nombre').textContent = gs('s_nombre')||'Plan Financiero';
+  g('hdr-sub').textContent    = `${gs('s_sector')||'—'} · ${gs('s_promotor')||'—'} · Horizonte ${N} años`;
+
+  const colH = ['Partida',...yrs.map(y=>`Año ${y}`)];
+
+  // ── KPI Resumen ejecutivo ──
+  const rn1 = pyg[0].rn;
+  g('kpi-grid').innerHTML = `
+    <div class="kpi-box blue"><div class="k-label">Inversión total</div><div class="k-val">${fmt(inversionTotal)}</div></div>
+    <div class="kpi-box ${van>=0?'pos':'neg'}"><div class="k-label">VAN del proyecto</div><div class="k-val">${fmt(van)}</div></div>
+    <div class="kpi-box ${tir>=wacc?'pos':'neg'}"><div class="k-label">TIR proyecto</div><div class="k-val">${fmtPn(tir*100)}</div></div>
+    <div class="kpi-box gold"><div class="k-label">TIR equity</div><div class="k-val">${fmtPn(tirEq*100)}</div></div>
+    <div class="kpi-box ${dscrMin>=1.2?'pos':dscrMin>=1?'':'neg'}"><div class="k-label">DSCR mínimo</div><div class="k-val">${fmtX(dscrMin)}</div></div>
+    <div class="kpi-box ${payback>=0?'pos':'neg'}"><div class="k-label">Payback</div><div class="k-val">${payback>0?payback+' años':'> '+N+' años'}</div></div>
+    <div class="kpi-box ${rn1>=0?'pos':'neg'}"><div class="k-label">Res. neto año 1</div><div class="k-val">${fmt(rn1)}</div></div>
+    <div class="kpi-box ${eva(1)>=0?'pos':'neg'}"><div class="k-label">EVA año 1</div><div class="k-val">${fmt(eva(1))}</div></div>
+  `;
+
+  // ── Tabla inversión ──
+  const tblInvRes = g('tbl-inv-res');
+  tblInvRes.innerHTML = `<thead><tr><th>Concepto</th><th>Importe</th><th>Vida útil</th><th>Cuota anual</th></tr></thead>`;
+  let tbInvB='';
+  invActivos.forEach(r=>{
+    tbInvB+=`<tr><td>${r.nombre}</td><td>${fmt(r.imp)}</td><td>${r.vida} años</td><td>${fmt(r.vida>0?r.imp/r.vida:0)}</td></tr>`;
+  });
+  tbInvB+=`<tr class="tr-sub"><td>Existencias iniciales</td><td>${fmt(existIni)}</td><td>—</td><td>—</td></tr>`;
+  tbInvB+=`<tr class="tr-sub"><td>Tesorería mínima</td><td>${fmt(tesMin)}</td><td>—</td><td>—</td></tr>`;
+  tbInvB+=`<tr class="tr-sub"><td><strong>INVERSIÓN TOTAL</strong></td><td><strong>${fmt(inversionTotal)}</strong></td><td>—</td><td>—</td></tr>`;
+  tblInvRes.innerHTML+=`<tbody>${tbInvB}</tbody>`;
+
+  // ── Gráfico financiación ──
+  destroyChart('ch-financ');
+  charts['ch-financ'] = new Chart(g('ch-financ'),{
+    type:'doughnut',
+    data:{labels:['Equity','Préstamo 1',...(d2act&&d2imp>0?['Préstamo 2']:[]),...(subv>0?['Subvención']:[])],
+      datasets:[{data:[equity,d1imp,...(d2act&&d2imp>0?[d2imp]:[]),...(subv>0?[subv]:[])],
+        backgroundColor:['#1e3a5f','#c9a84c','#2a5298','#16a34a'],borderWidth:2,borderColor:'#fff'}]},
+    options:{plugins:{legend:{position:'bottom',labels:{font:{size:11}}}},cutout:'60%'}
+  });
+
+  // ── Tabla + gráfico amortización deuda ──
+  const tblD=g('tbl-amort-deuda');
+  let thD=`<thead><tr><th>Año</th><th>Cuota</th><th>Intereses</th><th>Amort. capital</th><th>Capital pendiente</th></tr></thead><tbody>`;
+  yrs.forEach(y=>{
+    const int=intDeuda(y),am=amDeuda(y),pen=pendDeuda(y);
+    thD+=`<tr><td>Año ${y}</td><td>${fmt(int+am)}</td><td>${fmt(int)}</td><td>${fmt(am)}</td><td>${fmt(pen)}</td></tr>`;
+  });
+  tblD.innerHTML=thD+'</tbody>';
+  destroyChart('ch-deuda');
+  charts['ch-deuda']=new Chart(g('ch-deuda'),{
+    type:'bar',
+    data:{labels:yrs.map(y=>'Año '+y),datasets:[
+      {label:'Intereses',data:yrs.map(y=>intDeuda(y)),backgroundColor:'#c9a84c'},
+      {label:'Amort. capital',data:yrs.map(y=>amDeuda(y)),backgroundColor:'#1e3a5f'}
+    ]},
+    options:{plugins:{legend:{position:'bottom',labels:{font:{size:11}}}},scales:{x:{stacked:true},y:{stacked:true,ticks:{callback:v=>fmtN(v)+' €'}}}}
+  });
+
+  // ── Tabla ingresos ──
+  const tblIng=g('tbl-ing-res');
+  let thIng=`<thead><tr>${colH.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>`;
+  ingRows.forEach(r=>{
+    thIng+=`<tr><td>${r.nombre}</td>${yrs.map(y=>`<td>${fmt(ingYearLine(r,y))}</td>`).join('')}</tr>`;
+  });
+  thIng+=`<tr class="tr-sub"><td>TOTAL INGRESOS</td>${yrs.map(y=>`<td>${fmt(ingTot(y))}</td>`).join('')}</tr>`;
+  tblIng.innerHTML=thIng+'</tbody>';
+
+  // ── Gráfico ingresos ──
+  destroyChart('ch-ing');
+  const ingColors=['#1e3a5f','#c9a84c','#2a5298','#16a34a','#ea580c','#7c3aed'];
+  charts['ch-ing']=new Chart(g('ch-ing'),{
+    type:'bar',
+    data:{labels:yrs.map(y=>'Año '+y),datasets:ingRows.map((r,i)=>({
+      label:r.nombre,data:yrs.map(y=>ingYearLine(r,y)),backgroundColor:ingColors[i%ingColors.length]
+    }))},
+    options:{plugins:{legend:{position:'bottom',labels:{font:{size:11}}}},scales:{x:{stacked:true},y:{stacked:true,ticks:{callback:v=>fmtN(v)+' €'}}}}
+  });
+
+  // ── PyG ──
+  const tblPyg=g('tbl-pyg');
+  const pygRows=[
+    {k:'Ingresos netos',f:p=>p.ing,cls:'tr-sub'},
+    {k:'— Coste de ventas',f:p=>-p.cv},
+    {k:'= Margen bruto',f:p=>p.mb,cls:'tr-sub'},
+    {k:'— Personal',f:p=>-p.per},
+    {k:'— Gastos generales',f:p=>-p.gg},
+    {k:'= EBITDA',f:p=>p.ebitda,cls:'tr-ebitda'},
+    {k:'— Amortizaciones',f:p=>-p.amo},
+    {k:'= EBIT',f:p=>p.ebit,cls:'tr-sub'},
+    {k:'— Gastos financieros',f:p=>-p.int},
+    {k:'= EBT',f:p=>p.ebt,cls:'tr-sub'},
+    {k:'— Impuesto sociedades',f:p=>-p.tax},
+    {k:'= RESULTADO NETO',f:p=>p.rn,cls:'tr-net'},
+    {k:'Dividendos',f:p=>-p.divid},
+    {k:'Resultado retenido',f:p=>p.res},
+  ];
+  let thPyg=`<thead><tr>${colH.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>`;
+  pygRows.forEach(row=>{
+    thPyg+=`<tr class="${row.cls||''}"><td>${row.k}</td>${pyg.map(p=>{
+      const v=row.f(p); return `<td class="${v<0?'td-neg':''}">${fmt(v)}</td>`;
+    }).join('')}</tr>`;
+  });
+  tblPyg.innerHTML=thPyg+'</tbody>';
+
+  destroyChart('ch-pyg');
+  charts['ch-pyg']=new Chart(g('ch-pyg'),{
+    type:'line',
+    data:{labels:yrs.map(y=>'Año '+y),datasets:[
+      {label:'EBITDA',data:pyg.map(p=>p.ebitda),borderColor:'#c9a84c',backgroundColor:'#c9a84c22',tension:.3,fill:true},
+      {label:'Resultado neto',data:pyg.map(p=>p.rn),borderColor:'#1e3a5f',backgroundColor:'#1e3a5f11',tension:.3,fill:true}
+    ]},
+    options:{plugins:{legend:{position:'bottom',labels:{font:{size:11}}}},scales:{y:{ticks:{callback:v=>fmtN(v)+' €'}}}}
+  });
+
+  // ── Balance ──
+  const tblBal=g('tbl-bal');
+  const balRows=[
+    {k:'ACTIVO',cls:'tr-sub',f:b=>null},
+    {k:'Inmovilizado neto',f:b=>b.inmoN},
+    {k:'Existencias',f:b=>b.exist},
+    {k:'Clientes (deudores)',f:b=>b.clien},
+    {k:'Tesorería',f:b=>b.tes},
+    {k:'TOTAL ACTIVO',cls:'tr-sub',f:b=>b.activo},
+    {k:'PATRIMONIO NETO + PASIVO',cls:'tr-sub',f:b=>null},
+    {k:'Capital + subvenciones',f:b=>b.equity},
+    {k:'Reservas acumuladas',f:b=>b.reservasAcu},
+    {k:'Resultado del ejercicio',f:b=>b.rn},
+    {k:'Patrimonio neto',cls:'tr-sub',f:b=>b.pn},
+    {k:'Deuda financiera',f:b=>b.deuda},
+    {k:'Proveedores',f:b=>b.prov},
+    {k:'TOTAL PASIVO + PN',cls:'tr-sub',f:b=>b.pasivo},
+  ];
+  let thBal=`<thead><tr>${colH.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>`;
+  balRows.forEach(row=>{
+    thBal+=`<tr class="${row.cls||''}"><td>${row.k}</td>${bal.map(b=>{
+      const v=row.f(b); return v===null?`<td></td>`:`<td class="${v<0?'td-neg':''}">${fmt(v)}</td>`;
+    }).join('')}</tr>`;
+  });
+  tblBal.innerHTML=thBal+'</tbody>';
+
+  // Cuadre balance
+  const maxDiff=Math.max(...bal.map(b=>b.diff));
+  g('bal-check').innerHTML=maxDiff<1
+    ?`<div class="alert alert-ok">✔ Balance cuadra en todos los años (diferencia < 1 €)</div>`
+    :`<div class="alert alert-warn">⚠ Diferencia máxima en balance: ${fmt(maxDiff)} — revisa los datos</div>`;
+
+  // ── FCF ──
+  const tblFcf=g('tbl-fcf');
+  const fcfRows=[
+    {k:'Resultado neto',f:(_,i)=>pyg[i].rn},
+    {k:'+ Amortizaciones',f:(_,i)=>dotAmo[i+1]},
+    {k:'+/- Variación NOF',f:(_,i)=>-deltaNOF(i+1)},
+    {k:'= Flujo operativo',f:(f)=>f.fOp,cls:'tr-sub'},
+    {k:'Flujo de inversión',f:(f)=>f.fInv,cls:'tr-sub'},
+    {k:'Flujo de financiación',f:(f)=>f.fFin,cls:'tr-sub'},
+    {k:'FLUJO NETO',f:(f)=>f.fNeto,cls:'tr-ebitda'},
+    {k:'Tesorería acumulada',f:(_,i)=>tesAcu[i+1],cls:'tr-net'},
+  ];
+  let thFcf=`<thead><tr>${colH.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>`;
+  fcfRows.forEach(row=>{
+    thFcf+=`<tr class="${row.cls||''}"><td>${row.k}</td>${fcf.map((f,i)=>{
+      const v=row.f(f,i); return `<td class="${v<0?'td-neg':''}">${fmt(v)}</td>`;
+    }).join('')}</tr>`;
+  });
+  tblFcf.innerHTML=thFcf+'</tbody>';
+
+  destroyChart('ch-fcf');
+  charts['ch-fcf']=new Chart(g('ch-fcf'),{
+    type:'bar',
+    data:{labels:yrs.map(y=>'Año '+y),datasets:[{
+      label:'Flujo neto',data:fcf.map(f=>f.fNeto),
+      backgroundColor:fcf.map(f=>f.fNeto>=0?'#16a34a':'#dc2626')
+    }]},
+    options:{plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>fmtN(v)+' €'}}}}
+  });
+
+  // ── Viabilidad KPIs ──
+  g('kpi-viab').innerHTML=`
+    <div class="kpi-box ${van>=0?'pos':'neg'}"><div class="k-label">VAN (WACC=${fmtPn(wacc*100)})</div><div class="k-val">${fmt(van)}</div></div>
+    <div class="kpi-box ${tir>=wacc?'pos':'neg'}"><div class="k-label">TIR proyecto</div><div class="k-val">${fmtPn(tir*100)}</div></div>
+    <div class="kpi-box gold"><div class="k-label">TIR equity</div><div class="k-val">${fmtPn(tirEq*100)}</div></div>
+    <div class="kpi-box ${vt>0?'blue':''}"><div class="k-label">Valor terminal</div><div class="k-val">${fmt(vt)}</div></div>
+  `;
+
+  // Tabla indicadores por año
+  const tblViab=g('tbl-viab');
+  const viabRows=[
+    {k:'EBITDA',f:y=>pyg[y-1].ebitda},
+    {k:'Margen EBITDA',f:y=>ingTot(y)>0?pyg[y-1].ebitda/ingTot(y)*100:0,pct:true},
+    {k:'DSCR',f:y=>dscr(y),x:true},
+    {k:'Deuda / EBITDA',f:y=>dEbitda(y),x:true},
+    {k:'Cobertura intereses',f:y=>covInt(y),x:true},
+    {k:'Punto equilibrio',f:y=>peq(y)},
+    {k:'EVA',f:y=>eva(y)},
+  ];
+  let thViab=`<thead><tr>${colH.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>`;
+  viabRows.forEach(row=>{
+    thViab+=`<tr><td>${row.k}</td>${yrs.map(y=>{
+      const v=row.f(y);
+      const disp=row.pct?fmtPn(v):(row.x?fmtX(v):fmt(v));
+      return `<td class="${v<0?'td-neg':v>0?'':'td-neg'}">${disp}</td>`;
+    }).join('')}</tr>`;
+  });
+  tblViab.innerHTML=thViab+'</tbody>';
+
+  // DSCR chart
+  destroyChart('ch-dscr');
+  charts['ch-dscr']=new Chart(g('ch-dscr'),{
+    type:'line',
+    data:{labels:yrs.map(y=>'Año '+y),datasets:[
+      {label:'DSCR',data:yrs.map(y=>Math.min(dscr(y),10)),borderColor:'#1e3a5f',backgroundColor:'#1e3a5f22',tension:.3,fill:true},
+      {label:'Mínimo recomendado (1,2x)',data:yrs.map(()=>1.2),borderColor:'#dc2626',borderDash:[5,5],pointRadius:0}
+    ]},
+    options:{plugins:{legend:{position:'bottom',labels:{font:{size:11}}}},scales:{y:{min:0,max:Math.max(5,...yrs.map(y=>Math.min(dscr(y),10)))+0.5}}}
+  });
+
+  // WACC detail
+  g('wacc-detail').innerHTML=`<div class="wacc-box">
+    <h4>Coste de capital (WACC)</h4>
+    <div class="wacc-row"><span>Tasa libre de riesgo (Rf)</span><span>${fmtPn(rf*100)}</span></div>
+    <div class="wacc-row"><span>Prima de riesgo mercado (Rm-Rf)</span><span>${fmtPn(rm*100)}</span></div>
+    <div class="wacc-row"><span>Beta del sector (β)</span><span>${beta.toFixed(2)}</span></div>
+    <div class="wacc-row"><span>Prima de riesgo específico</span><span>${fmtPn(prim*100)}</span></div>
+    <div class="wacc-row"><span>Ke (coste equity = Rf + β·Rm + prima)</span><span><strong>${fmtPn(ke*100)}</strong></span></div>
+    <div class="wacc-row"><span>Kd (coste deuda antes impuestos)</span><span>${fmtPn(kd*100)}</span></div>
+    <div class="wacc-row"><span>Kd neto de impuestos [Kd·(1-t)]</span><span>${fmtPn(kd*(1-IS)*100)}</span></div>
+    <div class="wacc-row"><span>Estructura E/(E+D)</span><span>${V>0?fmtPn(E/V*100):'—'}</span></div>
+    <div class="wacc-row"><span>Estructura D/(E+D)</span><span>${V>0?fmtPn(D/V*100):'—'}</span></div>
+    <div class="wacc-row"><span><strong>WACC</strong></span><span><strong>${fmtPn(wacc*100)}</strong></span></div>
+  </div>`;
+
+  // ── Sensibilidad ──
+  function calcEsc(sv){
+    const vM=sv?sv.vM:0, pM=sv?sv.pM:0, cM=sv?sv.cM:0, pmcD=sv?sv.pmcD:0, intPP=sv?sv.intPP:0;
+    const ingE   = y => ingTot(y)*(1+vM)*(1+pM);
+    const cvE    = y => ingE(y)*(cvPct*(1+cM));
+    const mbE    = y => ingE(y)-cvE(y);
+    const ebitdaE= y => mbE(y)-perTot(y)-gastGen(y);
+    const intE   = y => intDeuda(y)*(1+intPP);
+    const ebitE  = y => ebitdaE(y)-dotAmo[y];
+    const ebtE   = y => ebitE(y)-intE(y);
+    const rnE    = y => ebtE(y)-(ebtE(y)>0?ebtE(y)*IS:0);
+    const fcLE   = [-inversionTotal,...yrs.map(y=>rnE(y)+dotAmo[y])];
+    const nofE   = y=>{ const pmcE=pmc+pmcD; return (ingE(y)/365*pmcE)+(cvE(y)/365*pme)-(cvE(y)/365*pmp); };
+    const fcLE2  = [-inversionTotal,...yrs.map(y=>rnE(y)+dotAmo[y]-(nofE(y)-(y===1?0:nofE(y-1))))];
+    const vanE   = calcVAN(wacc,fcLE2);
+    const tirE   = calcTIR(fcLE2);
+    const dscrMinE= Math.min(...yrs.map(y=>{const sd=intE(y)+amDeuda(y);return sd>0?ebitdaE(y)/sd:99;}));
+    return {van:vanE,tir:tirE,ebitda1:ebitdaE(1),rn1:rnE(1),dscrMin:dscrMinE};
+  }
+  const rBase=calcEsc(null);
+  const rPes=calcEsc({vM:gv('sv_vP')/100,pM:gv('sv_pP')/100,cM:gv('sv_cP')/100,pmcD:gv('sv_mP'),intPP:gv('sv_iP')/100});
+  const rCri=calcEsc({vM:gv('sv_vC')/100,pM:gv('sv_pC')/100,cM:gv('sv_cC')/100,pmcD:gv('sv_mC'),intPP:gv('sv_iC')/100});
+
+  function escCard(id,label,r,cls){
+    return `<div class="esc-card ${cls}">
+      <div class="esc-label">${label}</div>
+      <div class="esc-kpi"><span class="ek">VAN</span><span class="ev ${r.van>=0?'td-pos':'td-neg'}">${fmt(r.van)}</span></div>
+      <div class="esc-kpi"><span class="ek">TIR</span><span class="ev">${fmtPn(r.tir*100)}</span></div>
+      <div class="esc-kpi"><span class="ek">EBITDA año 1</span><span class="ev">${fmt(r.ebitda1)}</span></div>
+      <div class="esc-kpi"><span class="ek">Resultado neto año 1</span><span class="ev ${r.rn1>=0?'td-pos':'td-neg'}">${fmt(r.rn1)}</span></div>
+      <div class="esc-kpi"><span class="ek">DSCR mínimo</span><span class="ev ${r.dscrMin>=1.2?'td-pos':r.dscrMin>=1?'':'td-neg'}">${fmtX(r.dscrMin)}</span></div>
+    </div>`;
+  }
+  g('esc-cards').innerHTML=escCard('','Escenario base',rBase,'base')+escCard('','Escenario pesimista',rPes,'pes')+escCard('','Escenario de crisis',rCri,'cri');
+
+  const sensVars=['Variación ventas','Variación precio','Coste directo','PMC adicional','Tipo interés'];
+  const sensP=[gv('sv_vP')+'%',gv('sv_pP')+'%','+'+gv('sv_cP')+'%','+'+gv('sv_mP')+'d','+'+gv('sv_iP')+'pp'];
+  const sensC=[gv('sv_vC')+'%',gv('sv_pC')+'%','+'+gv('sv_cC')+'%','+'+gv('sv_mC')+'d','+'+gv('sv_iC')+'pp'];
+  const tblSens=g('tbl-sens');
+  let thSens=`<thead><tr><th>Variable</th><th>Pesimista</th><th>Crisis</th></tr></thead><tbody>`;
+  sensVars.forEach((v,i)=>{thSens+=`<tr><td>${v}</td><td>${sensP[i]}</td><td>${sensC[i]}</td></tr>`;});
+  const sensInd=[
+    {k:'VAN',bv:fmt(rBase.van),pv:fmt(rPes.van),cv:fmt(rCri.van)},
+    {k:'TIR',bv:fmtPn(rBase.tir*100),pv:fmtPn(rPes.tir*100),cv:fmtPn(rCri.tir*100)},
+    {k:'EBITDA año 1',bv:fmt(rBase.ebitda1),pv:fmt(rPes.ebitda1),cv:fmt(rCri.ebitda1)},
+    {k:'Resultado neto año 1',bv:fmt(rBase.rn1),pv:fmt(rPes.rn1),cv:fmt(rCri.rn1)},
+    {k:'DSCR mínimo',bv:fmtX(rBase.dscrMin),pv:fmtX(rPes.dscrMin),cv:fmtX(rCri.dscrMin)},
+  ];
+  thSens+='</tbody><thead><tr><th>Indicador</th><th>Base</th><th>Pesimista</th><th>Crisis</th></tr></thead><tbody>';
+  sensInd.forEach(r=>{thSens+=`<tr><td>${r.k}</td><td>${r.bv}</td><td>${r.pv}</td><td>${r.cv}</td></tr>`;});
+  tblSens.innerHTML=thSens+'</tbody>';
+
+  // ── Decisiones estratégicas ──
+  const deRatio = V>0?(D/E).toFixed(2)+'x':'—';
+  const tblEstrat=g('tbl-estrat');
+  tblEstrat.innerHTML=`<thead><tr><th>Dimensión</th><th>Valor del plan</th><th>Referencia</th></tr></thead><tbody>
+    <tr><td>Ratio deuda/equity (D/E)</td><td>${deRatio}</td><td>Sector / benchmark</td></tr>
+    <tr><td>WACC</td><td>${fmtPn(wacc*100)}</td><td>Coste de oportunidad</td></tr>
+    <tr><td>Ke (coste equity)</td><td>${fmtPn(ke*100)}</td><td>CAPM</td></tr>
+    <tr><td>Política dividendos</td><td>${fmtPn((1-pRes)*100)} del resultado</td><td>Decisión del promotor</td></tr>
+    <tr><td>% resultado a reservas</td><td>${fmtPn(pRes*100)}</td><td>Refuerzo PN</td></tr>
+    <tr><td>VAN (con valor terminal)</td><td>${fmt(van)}</td><td>Positivo = crea valor</td></tr>
+    <tr><td>Valor terminal</td><td>${met==='none'?'No calculado':fmt(vt)}</td><td>${met==='multiple'?'Múltiplo EBITDA x'+gv('s_vtMult'):met==='gordon'?'Gordon Growth g='+gv('s_vtG')+'%':'—'}</td></tr>
+  </tbody>`;
+
+  // Guardar estado para exportar
+  window._calcState={N,yrs,pyg,fcf,tesAcu,bal,van,tir,tirEq,wacc,ke,kd,IS,pRes,rf,rm,beta,prim,
+    inversionTotal,invActivos,equity,subv,d1imp,d1int,d1pla,d1car,d2imp,d2int,d2pla,d2car,
+    d2act,totalDeuda,dotAmo,amoAcu,cd1,cd2,rBase,rPes,rCri,dscrMin,payback,paybackD,
+    vt,vtDesc,met,dscr,dEbitda,covInt,peq,eva,ingTot,ingYearLine,perTot,gastGen,cvPct,
+    intDeuda,amDeuda,pendDeuda,deltaNOF,nof};
+}
+
+
+// ═══════════════════════════════════════════════════════════
+//  EXPORTACIÓN DEL INFORME
+// ═══════════════════════════════════════════════════════════
+function exportReport(){
+  calc(); // asegurar datos frescos
+  const s = window._calcState;
+  if(!s){ alert('Pulsa Calcular antes de exportar.'); return; }
+
+  const tv = id=>{ const e=document.getElementById(id); return e?(e.value||'').trim():''; };
+  const tn = id=>{ const e=document.getElementById(id); return e?(e.textContent||'').trim():''; };
+  const th = id=>{ const e=document.getElementById(id); return e?e.innerHTML:''; };
+
+  const nombre   = tv('s_nombre')||'Proyecto';
+  const promotor = tv('s_promotor')||'';
+  const sector   = tv('s_sector')||'';
+  const fecha    = tv('s_fecha') || new Date().toLocaleDateString('es-ES');
+  const N        = s.N;
+  const yrs      = s.yrs;
+
+  // Narrativas
+  const nDesc = tv('n_desc'), nVent=tv('n_vent'), nInv=tv('n_inv');
+  const nIng1=tv('n_ing1'), nIng2=tv('n_ing2'), nPyg=tv('n_pyg');
+  const nBal=tv('n_bal'), nFcf=tv('n_fcf'), nViab=tv('n_viab');
+  const nRie1=tv('n_rie1'), nRie2=tv('n_rie2');
+  const nEst1=tv('n_est1'), nEst2=tv('n_est2'), nConc=tv('n_conc');
+
+  const narr = (txt) => txt
+    ? `<div class="narr"><p>${txt.replace(/\n/g,'</p><p>')}</p></div>` : '';
+
+  const fmt2  = v => isNaN(v)||v===null?'—':(v<0?'-':'')+Math.abs(Math.round(v)).toLocaleString('es-ES')+' €';
+  const fmtP2 = v => (v*100).toFixed(1)+'%';
+  const fmtPn2= v => v.toFixed(1)+'%';
+  const fmtX2 = v => v.toFixed(2)+'x';
+
+  const colH = ['Partida',...yrs.map(y=>'Año '+y)];
+  const thRow = cols => `<tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr>`;
+
+  // PyG exportable
+  const pygData = s.pyg;
+  const pygRows2=[
+    {k:'Ingresos netos',f:p=>p.ing,cls:''},
+    {k:'— Coste de ventas',f:p=>-p.cv,cls:''},
+    {k:'= Margen bruto',f:p=>p.mb,cls:'sub'},
+    {k:'— Personal',f:p=>-p.per,cls:''},
+    {k:'— Gastos generales',f:p=>-p.gg,cls:''},
+    {k:'= EBITDA',f:p=>p.ebitda,cls:'ebitda'},
+    {k:'— Amortizaciones',f:p=>-p.amo,cls:''},
+    {k:'= EBIT',f:p=>p.ebit,cls:'sub'},
+    {k:'— Gastos financieros',f:p=>-p.int,cls:''},
+    {k:'= EBT',f:p=>p.ebt,cls:'sub'},
+    {k:'— Impuesto sociedades',f:p=>-p.tax,cls:''},
+    {k:'= RESULTADO NETO',f:p=>p.rn,cls:'net'},
+    {k:'Dividendos',f:p=>-p.divid,cls:''},
+    {k:'Resultado retenido',f:p=>p.res,cls:''},
+  ];
+  let tPyg=`<table><thead>${thRow(colH)}</thead><tbody>`;
+  pygRows2.forEach(r=>{
+    tPyg+=`<tr class="${r.cls}"><td>${r.k}</td>${pygData.map(p=>{const v=r.f(p);return `<td class="${v<0?'neg':''}">${fmt2(v)}</td>`;}).join('')}</tr>`;
+  });
+  tPyg+='</tbody></table>';
+
+  // Balance exportable
+  const balData = s.bal;
+  const balRows2=[
+    {k:'ACTIVO',cls:'sub',f:null},
+    {k:'Inmovilizado neto',f:b=>b.inmoN},
+    {k:'Existencias',f:b=>b.exist},
+    {k:'Clientes (deudores)',f:b=>b.clien},
+    {k:'Tesorería',f:b=>b.tes},
+    {k:'TOTAL ACTIVO',cls:'sub',f:b=>b.activo},
+    {k:'PATRIMONIO NETO + PASIVO',cls:'sub',f:null},
+    {k:'Capital + subvenciones',f:b=>b.equity},
+    {k:'Reservas acumuladas',f:b=>b.reservasAcu},
+    {k:'Resultado del ejercicio',f:b=>b.rn},
+    {k:'Patrimonio neto',cls:'sub',f:b=>b.pn},
+    {k:'Deuda financiera',f:b=>b.deuda},
+    {k:'Proveedores',f:b=>b.prov},
+    {k:'TOTAL PASIVO + PN',cls:'sub',f:b=>b.pasivo},
+  ];
+  let tBal=`<table><thead>${thRow(colH)}</thead><tbody>`;
+  balRows2.forEach(r=>{
+    tBal+=`<tr class="${r.cls||''}"><td>${r.k}</td>${balData.map(b=>{
+      if(r.f===null) return `<td></td>`;
+      const v=r.f(b); return `<td class="${v<0?'neg':''}">${fmt2(v)}</td>`;
+    }).join('')}</tr>`;
+  });
+  tBal+='</tbody></table>';
+
+  // FCF exportable
+  const fcfData=s.fcf;
+  const fcfRows2=[
+    {k:'Resultado neto',f:(f,i)=>pygData[i].rn},
+    {k:'+ Amortizaciones',f:(f,i)=>s.dotAmo[i+1]},
+    {k:'= Flujo operativo',f:(f)=>f.fOp,cls:'sub'},
+    {k:'Flujo de inversión',f:(f)=>f.fInv,cls:'sub'},
+    {k:'Flujo de financiación',f:(f)=>f.fFin,cls:'sub'},
+    {k:'FLUJO NETO',f:(f)=>f.fNeto,cls:'ebitda'},
+    {k:'Tesorería acumulada',f:(_,i)=>s.tesAcu[i+1],cls:'net'},
+  ];
+  let tFcf=`<table><thead>${thRow(colH)}</thead><tbody>`;
+  fcfRows2.forEach(r=>{
+    tFcf+=`<tr class="${r.cls||''}"><td>${r.k}</td>${fcfData.map((f,i)=>{
+      const v=r.f(f,i); return `<td class="${v<0?'neg':''}">${fmt2(v)}</td>`;
+    }).join('')}</tr>`;
+  });
+  tFcf+='</tbody></table>';
+
+  // ── Tabla inversión exportable (generada directamente, sin copiar HTML de la app) ──
+  let tInv=`<table><thead><tr><th>Concepto</th><th>Importe</th><th>Vida útil</th><th>Cuota anual</th></tr></thead><tbody>`;
+  s.invActivos.forEach(r=>{
+    const cuota = r.vida>0 ? r.imp/r.vida : 0;
+    tInv+=`<tr><td>${r.nombre}</td><td>${fmt2(r.imp)}</td><td>${r.vida} años</td><td>${fmt2(cuota)}</td></tr>`;
+  });
+  if(gv('s_exist')>0) tInv+=`<tr><td>Existencias iniciales</td><td>${fmt2(gv('s_exist'))}</td><td>—</td><td>—</td></tr>`;
+  tInv+=`<tr><td>Tesorería mínima operativa</td><td>${fmt2(gv('s_tesMin'))}</td><td>—</td><td>—</td></tr>`;
+  if(gv('s_otrosAC')>0) tInv+=`<tr><td>Otros activos corrientes</td><td>${fmt2(gv('s_otrosAC'))}</td><td>—</td><td>—</td></tr>`;
+  tInv+=`<tr class="sub"><td><strong>INVERSIÓN TOTAL</strong></td><td><strong>${fmt2(s.inversionTotal)}</strong></td><td>—</td><td>—</td></tr>`;
+  tInv+='</tbody></table>';
+
+  // ── Tabla ingresos exportable ──
+  let tIng=`<table><thead><tr><th>Línea de negocio</th><th>Año 1</th><th>Crecim. anual</th>${yrs.slice(1).map(y=>`<th>Año ${y}</th>`).join('')}</tr></thead><tbody>`;
+  ingRows.forEach(r=>{
+    tIng+=`<tr><td>${r.nombre}</td><td>${fmt2(r.base)}</td><td>${r.g.toFixed(1)}%</td>${yrs.slice(1).map(y=>`<td>${fmt2(s.ingYearLine(r,y))}</td>`).join('')}</tr>`;
+  });
+  tIng+=`<tr class="sub"><td><strong>TOTAL INGRESOS</strong></td><td><strong>${fmt2(s.ingTot(1))}</strong></td><td>—</td>${yrs.slice(1).map(y=>`<td><strong>${fmt2(s.ingTot(y))}</strong></td>`).join('')}</tr>`;
+  tIng+='</tbody></table>';
+
+  // ── Tabla gastos exportable ──
+  const alqBase=gv('s_alq'), alqG=gv('s_alqG');
+  const sumBase=gv('s_sum'), sumG=gv('s_sumG');
+  const mktBase=gv('s_mkt'), mktG=gv('s_mktG');
+  const otrBase=gv('s_otr'), otrG=gv('s_otrG');
+  const gasto2=(base,g,y)=>base*Math.pow(1+(g/100),y-1);
+  let tGas=`<table><thead><tr><th>Concepto</th><th>Año 1</th><th>Crecim.</th>${yrs.slice(1).map(y=>`<th>Año ${y}</th>`).join('')}</tr></thead><tbody>`;
+  // CV
+  tGas+=`<tr><td>Coste de ventas (${(gv('s_cvPct'))}% s/ingresos)</td><td>${fmt2(s.pyg[0].cv)}</td><td>Variable</td>${yrs.slice(1).map(y=>`<td>${fmt2(s.pyg[y-1].cv)}</td>`).join('')}</tr>`;
+  // Personal
+  perRows.forEach(r=>{
+    tGas+=`<tr><td>Personal — ${r.nombre}</td><td>${fmt2(r.coste)}</td><td>${r.g.toFixed(1)}%</td>${yrs.slice(1).map(y=>`<td>${fmt2(gasto2(r.coste,r.g,y))}</td>`).join('')}</tr>`;
+  });
+  tGas+=`<tr class="sub"><td>Total personal</td><td>${fmt2(s.perTot(1))}</td><td>—</td>${yrs.slice(1).map(y=>`<td>${fmt2(s.perTot(y))}</td>`).join('')}</tr>`;
+  // Gastos fijos
+  if(alqBase>0) tGas+=`<tr><td>Alquiler</td><td>${fmt2(alqBase)}</td><td>${alqG}%</td>${yrs.slice(1).map(y=>`<td>${fmt2(gasto2(alqBase,alqG,y))}</td>`).join('')}</tr>`;
+  if(sumBase>0) tGas+=`<tr><td>Suministros</td><td>${fmt2(sumBase)}</td><td>${sumG}%</td>${yrs.slice(1).map(y=>`<td>${fmt2(gasto2(sumBase,sumG,y))}</td>`).join('')}</tr>`;
+  if(mktBase>0) tGas+=`<tr><td>Marketing</td><td>${fmt2(mktBase)}</td><td>${mktG}%</td>${yrs.slice(1).map(y=>`<td>${fmt2(gasto2(mktBase,mktG,y))}</td>`).join('')}</tr>`;
+  if(otrBase>0) tGas+=`<tr><td>Otros gastos</td><td>${fmt2(otrBase)}</td><td>${otrG}%</td>${yrs.slice(1).map(y=>`<td>${fmt2(gasto2(otrBase,otrG,y))}</td>`).join('')}</tr>`;
+  tGas+=`<tr class="sub"><td>Total gastos generales</td><td>${fmt2(s.gastGen(1))}</td><td>—</td>${yrs.slice(1).map(y=>`<td>${fmt2(s.gastGen(y))}</td>`).join('')}</tr>`;
+  tGas+=`<tr class="ebitda"><td><strong>TOTAL GASTOS OPERATIVOS</strong></td><td><strong>${fmt2(s.pyg[0].cv+s.perTot(1)+s.gastGen(1))}</strong></td><td>—</td>${yrs.slice(1).map(y=>`<td><strong>${fmt2(s.pyg[y-1].cv+s.perTot(y)+s.gastGen(y))}</strong></td>`).join('')}</tr>`;
+  tGas+='</tbody></table>';
+
+  // Amortización deuda exportable
+  let tDeuda=`<table><thead><tr><th>Año</th><th>Cuota total</th><th>Intereses</th><th>Amort. capital</th><th>Capital pendiente</th></tr></thead><tbody>`;
+  yrs.forEach(y=>{
+    const int=s.intDeuda(y),am=s.amDeuda(y),pen=s.pendDeuda(y);
+    tDeuda+=`<tr><td>Año ${y}</td><td>${fmt2(int+am)}</td><td>${fmt2(int)}</td><td>${fmt2(am)}</td><td>${fmt2(pen)}</td></tr>`;
+  });
+  tDeuda+='</tbody></table>';
+
+  // Amortización inmovilizado exportable
+  let tAmoInm=`<table><thead><tr><th>Activo</th><th>Importe</th><th>Vida útil</th><th>Cuota anual</th>${yrs.map(y=>`<th>VNC Año ${y}</th>`).join('')}</tr></thead><tbody>`;
+  s.invActivos.forEach(r=>{
+    const cuota=r.vida>0?r.imp/r.vida:0;
+    tAmoInm+=`<tr><td>${r.nombre}</td><td>${fmt2(r.imp)}</td><td>${r.vida} años</td><td>${fmt2(cuota)}</td>`;
+    yrs.forEach(y=>{ tAmoInm+=`<td>${fmt2(Math.max(0,r.imp-cuota*y))}</td>`; });
+    tAmoInm+='</tr>';
+  });
+  tAmoInm+='</tbody></table>';
+
+  // Sensibilidad exportable
+  const sensVarsE=['Variación ventas','Variación precio','Coste directo','PMC adicional','Tipo interés'];
+  const sensP2=[document.getElementById('sv_vP').value+'%',document.getElementById('sv_pP').value+'%',
+    '+'+document.getElementById('sv_cP').value+'%','+'+document.getElementById('sv_mP').value+'d',
+    '+'+document.getElementById('sv_iP').value+'pp'];
+  const sensC2=[document.getElementById('sv_vC').value+'%',document.getElementById('sv_pC').value+'%',
+    '+'+document.getElementById('sv_cC').value+'%','+'+document.getElementById('sv_mC').value+'d',
+    '+'+document.getElementById('sv_iC').value+'pp'];
+  let tSensE=`<table><thead><tr><th>Variable</th><th>Pesimista</th><th>Crisis</th></tr></thead><tbody>`;
+  sensVarsE.forEach((v,i)=>{tSensE+=`<tr><td>${v}</td><td>${sensP2[i]}</td><td>${sensC2[i]}</td></tr>`;});
+  tSensE+=`</tbody></table><table><thead><tr><th>Indicador</th><th>Base</th><th>Pesimista</th><th>Crisis</th></tr></thead><tbody>`;
+  [{k:'VAN',bv:fmt2(s.rBase.van),pv:fmt2(s.rPes.van),cv:fmt2(s.rCri.van)},
+   {k:'TIR',bv:fmtPn2(s.rBase.tir*100),pv:fmtPn2(s.rPes.tir*100),cv:fmtPn2(s.rCri.tir*100)},
+   {k:'EBITDA año 1',bv:fmt2(s.rBase.ebitda1),pv:fmt2(s.rPes.ebitda1),cv:fmt2(s.rCri.ebitda1)},
+   {k:'Resultado neto año 1',bv:fmt2(s.rBase.rn1),pv:fmt2(s.rPes.rn1),cv:fmt2(s.rCri.rn1)},
+   {k:'DSCR mínimo',bv:fmtX2(s.rBase.dscrMin),pv:fmtX2(s.rPes.dscrMin),cv:fmtX2(s.rCri.dscrMin)},
+  ].forEach(r=>{tSensE+=`<tr><td>${r.k}</td><td>${r.bv}</td><td>${r.pv}</td><td>${r.cv}</td></tr>`;});
+  tSensE+='</tbody></table>';
+
+  // ── HTML del informe ──
+  const pie = `<div class="pie"><span>${nombre}</span><span>${fecha} · Documento confidencial</span></div>`;
+
+  const html = `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">
+<title>Plan Financiero — ${nombre}</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',system-ui,sans-serif;font-size:10.5pt;color:#1a2332;background:#fff;line-height:1.55}
+@page{size:A4;margin:18mm 16mm 18mm 16mm}
+@media print{.pb{page-break-before:always}.pba{page-break-after:always}.no-print{display:none!important}body{font-size:9.5pt}}
+/* portada */
+.portada{min-height:240mm;display:flex;flex-direction:column;justify-content:center;padding:20mm 0 10mm}
+.port-badge{display:inline-block;background:#e8f0fe;border:1px solid #b6cef7;border-radius:4px;padding:4px 12px;font-size:8pt;font-weight:700;color:#1e3a5f;letter-spacing:.08em;text-transform:uppercase;margin-bottom:20px}
+.port-stripe{height:4px;background:linear-gradient(90deg,#1e3a5f,#c9a84c);width:80px;border-radius:2px;margin-bottom:28px}
+.port-title{font-size:28pt;font-weight:700;color:#0d1020;line-height:1.1;margin-bottom:8px}
+.port-sub{font-size:14pt;font-weight:300;color:#4a5568;margin-bottom:28px}
+.port-meta{font-size:9pt;color:#8a9ab0;border-top:1px solid #dde3ec;padding-top:12px}
+.port-meta span{margin-right:24px}
+/* indice */
+.idx{padding:10mm 0}
+.idx h2{font-size:14pt;font-weight:700;color:#1e3a5f;margin-bottom:14px;padding-bottom:6px;border-bottom:2px solid #1e3a5f}
+.idx-row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dotted #dde3ec;font-size:10.5pt}
+.idx-row span:first-child{font-weight:500}
+.idx-row span:last-child{color:#8a9ab0}
+/* secciones */
+.sec-header{display:flex;align-items:center;gap:10px;margin:18px 0 10px;padding-bottom:6px;border-bottom:2px solid #1e3a5f}
+.sec-num{background:#1e3a5f;color:#fff;font-size:9pt;font-weight:700;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sec-title{font-size:13pt;font-weight:700;color:#0d1020}
+.sub-h{font-size:9pt;font-weight:700;color:#4a5568;text-transform:uppercase;letter-spacing:.05em;border-left:3px solid #c9a84c;padding-left:8px;margin:14px 0 6px}
+/* narrativa */
+.narr{background:#f8fafc;border:1px solid #dde3ec;border-left:3px solid #1e3a5f;border-radius:5px;padding:12px 14px;margin:10px 0}
+.narr p{font-size:10pt;color:#1a2332;margin-bottom:6px;line-height:1.6}
+.narr p:last-child{margin:0}
+/* kpis */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 14px}
+.kpi-b{background:#f0f4f8;border:1px solid #dde3ec;border-radius:6px;padding:10px 12px}
+.kpi-b .kl{font-size:7.5pt;font-weight:700;color:#8a9ab0;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
+.kpi-b .kv{font-size:13pt;font-weight:700;color:#1e3a5f}
+.kpi-b.pos .kv{color:#16a34a}.kpi-b.neg .kv{color:#dc2626}.kpi-b.gold .kv{color:#c9a84c}
+/* tablas */
+table{width:100%;border-collapse:collapse;font-size:8.5pt;margin:8px 0}
+th{background:#1e3a5f;color:#fff;padding:5px 8px;text-align:right;font-weight:600}
+th:first-child{text-align:left}
+td{padding:4px 8px;text-align:right;border-bottom:1px solid #eee;color:#1a2332}
+td:first-child{text-align:left;font-weight:500}
+tr.sub td{background:#e8f0fe;font-weight:700;color:#1e3a5f}
+tr.ebitda td{background:#fdf8ec;font-weight:700;color:#c9a84c}
+tr.net td{background:#f0fdf4;font-weight:700;color:#16a34a}
+.neg{color:#dc2626}
+/* escenarios */
+.esc-g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:10px 0}
+.esc-c{border:1px solid #dde3ec;border-radius:6px;padding:12px;font-size:8.5pt}
+.esc-c.base{border-color:#1e3a5f;background:#e8f0fe}
+.esc-c.pes{border-color:#ea580c;background:#fff7ed}
+.esc-c.cri{border-color:#dc2626;background:#fff5f5}
+.esc-cl{font-size:8pt;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.base .esc-cl{color:#1e3a5f}.pes .esc-cl{color:#ea580c}.cri .esc-cl{color:#dc2626}
+.esc-ki{display:flex;justify-content:space-between;margin-bottom:3px}
+.ek{color:#8a9ab0}.ev{font-weight:700}
+/* pie */
+.pie{border-top:1px solid #dde3ec;margin-top:14px;padding-top:6px;font-size:7.5pt;color:#aaa;display:flex;justify-content:space-between}
+/* barra impresión */
+.print-bar{position:fixed;top:0;left:0;right:0;background:#1e3a5f;color:#fff;padding:10px 24px;display:flex;align-items:center;justify-content:space-between;z-index:999;font-family:Inter,system-ui,sans-serif;font-size:13px}
+.print-bar button{padding:7px 16px;border-radius:6px;border:none;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}
+.print-btn{background:#c9a84c;color:#fff}
+.close-btn{background:transparent;color:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.25)!important}
+.wrap{margin-top:52px;max-width:210mm;margin-left:auto;margin-right:auto;padding:10mm 14mm;background:#fff;box-shadow:0 4px 32px rgba(0,0,0,.1)}
+@media print{.print-bar{display:none!important}.wrap{margin:0;padding:0;box-shadow:none;max-width:none}}
+</style></head><body>
+<div class="print-bar no-print">
+  <span>📄 Plan Financiero: ${nombre} — listo para imprimir</span>
+  <div style="display:flex;gap:8px">
+    <button class="print-btn" onclick="window.print()">⬇ Guardar como PDF (Ctrl+P)</button>
+    <button class="close-btn" onclick="window.close()">✕ Cerrar</button>
+  </div>
+</div>
+<div class="wrap">
+
+<!-- PORTADA -->
+<div class="portada pba">
+  <div class="port-badge">Plan Financiero</div>
+  <div class="port-stripe"></div>
+  <div class="port-title">${nombre}</div>
+  <div class="port-sub">Planificación financiera · Horizonte ${N} años</div>
+  <div class="port-meta">
+    <span>👤 ${promotor}</span>
+    <span>🏭 ${sector}</span>
+    <span>📅 ${fecha}</span>
+    <span>📊 ${N} años de proyección</span>
+  </div>
+</div>
+
+<!-- ÍNDICE -->
+<div class="idx pb pba">
+  <h2>Índice</h2>
+  <div class="idx-row"><span>0. Resumen ejecutivo</span><span>pág. 3</span></div>
+  <div class="idx-row"><span>1. Inversión y financiación</span><span>pág. 4</span></div>
+  <div class="idx-row"><span>2. Proyección de ingresos</span><span>pág. 5</span></div>
+  <div class="idx-row"><span>3. Cuenta de resultados</span><span>pág. 6</span></div>
+  <div class="idx-row"><span>4. Balance proyectado</span><span>pág. 7</span></div>
+  <div class="idx-row"><span>5. Flujos de caja</span><span>pág. 8</span></div>
+  <div class="idx-row"><span>6. Viabilidad y valoración</span><span>pág. 9</span></div>
+  <div class="idx-row"><span>7. Riesgos y sensibilidad</span><span>pág. 10</span></div>
+  <div class="idx-row"><span>8. Decisiones estratégicas</span><span>pág. 11</span></div>
+  <div class="idx-row"><span>Anexo A — Amortización del inmovilizado</span><span>pág. 12</span></div>
+  <div class="idx-row"><span>Anexo B — Cuadro de amortización de la deuda</span><span>pág. 12</span></div>
+  <div class="idx-row"><span>Anexo C — Balance proyectado completo</span><span>pág. 13</span></div>
+  <div class="idx-row"><span>Anexo D — Flujos de caja completos</span><span>pág. 13</span></div>
+  <div class="idx-row"><span>Anexo E — Análisis de sensibilidad detallado</span><span>pág. 14</span></div>
+</div>
+
+<!-- 0. RESUMEN EJECUTIVO -->
+<div class="pb">
+<div class="sec-header"><span class="sec-num">0</span><span class="sec-title">Resumen ejecutivo</span></div>
+<div class="sub-h">Indicadores clave del plan</div>
+<table><thead><tr><th>Indicador</th><th>Valor</th><th>Referencia / interpretación</th></tr></thead><tbody>
+<tr><td>Inversión total necesaria</td><td>${fmt2(s.inversionTotal)}</td><td>Activos + circulante inicial</td></tr>
+<tr><td>VAN del proyecto (WACC = ${fmtPn2(s.wacc*100)})</td><td class="${s.van>=0?'pos':'neg'}">${fmt2(s.van)}</td><td>${s.van>=0?'Crea valor para los inversores':'No cubre el coste de capital'}</td></tr>
+<tr><td>TIR del proyecto</td><td class="${s.tir>=s.wacc?'pos':'neg'}">${fmtPn2(s.tir*100)}</td><td>${s.tir>=s.wacc?'Superior al WACC (viable)':'Inferior al WACC'}</td></tr>
+<tr><td>TIR del accionista (equity)</td><td>${fmtPn2(s.tirEq*100)}</td><td>Rentabilidad sobre capital propio aportado</td></tr>
+<tr><td>Payback simple</td><td>${s.payback>0?s.payback+' años':'> '+N+' años'}</td><td>Período de recuperación de la inversión</td></tr>
+<tr><td>Payback descontado</td><td>${s.paybackD>0?s.paybackD+' años':'> '+N+' años'}</td><td>Recuperación con valor temporal del dinero</td></tr>
+<tr><td>DSCR mínimo (cobertura deuda)</td><td class="${s.dscrMin>=1.2?'pos':s.dscrMin>=1?'':'neg'}">${fmtX2(s.dscrMin)}</td><td>${s.dscrMin>=1.2?'Adecuado (≥ 1,2x)':s.dscrMin>=1?'Justo (entre 1x y 1,2x)':'Insuficiente (< 1x)'}</td></tr>
+<tr><td>Resultado neto año 1</td><td class="${s.pyg[0].rn>=0?'pos':'neg'}">${fmt2(s.pyg[0].rn)}</td><td>${s.pyg[0].rn>=0?'Positivo desde el primer año':'Negativo en el primer año'}</td></tr>
+<tr><td>EBITDA año ${N} (último año)</td><td>${fmt2(s.pyg[N-1].ebitda)}</td><td>Capacidad de generación de caja operativa</td></tr>
+${s.met!=='none'?`<tr><td>Valor terminal</td><td>${fmt2(s.vt)}</td><td>${s.met==='multiple'?'Múltiplo EV/EBITDA ×'+gv('s_vtMult'):'Gordon Growth g='+gv('s_vtG')+'%'} (descontado: ${fmt2(s.vtDesc)})</td></tr>`:''}
+</tbody></table>
+${narr(nDesc)}
+${narr(nVent)}
+${pie}
+</div>
+
+<!-- 1. INVERSIÓN -->
+<div class="pb">
+<div class="sec-header"><span class="sec-num">1</span><span class="sec-title">Inversión y financiación</span></div>
+<div class="sub-h">Detalle de la inversión inicial</div>
+${tInv}
+<div class="sub-h">Estructura de financiación</div>
+<table><thead><tr><th>Fuente</th><th>Importe</th><th>% sobre inversión total</th></tr></thead><tbody>
+<tr><td>Capital social / equity</td><td>${fmt2(s.equity)}</td><td>${fmtP2(s.equity/s.inversionTotal)}</td></tr>
+${s.d1imp>0?`<tr><td>Préstamo tramo 1 (${fmtP2(s.d1int)}, ${s.d1pla} años)</td><td>${fmt2(s.d1imp)}</td><td>${fmtP2(s.d1imp/s.inversionTotal)}</td></tr>`:''}
+${s.d2act&&s.d2imp>0?`<tr><td>Préstamo tramo 2 (${fmtP2(s.d2int)}, ${s.d2pla} años)</td><td>${fmt2(s.d2imp)}</td><td>${fmtP2(s.d2imp/s.inversionTotal)}</td></tr>`:''}
+${s.subv>0?`<tr><td>Subvenciones no reembolsables</td><td>${fmt2(s.subv)}</td><td>${fmtP2(s.subv/s.inversionTotal)}</td></tr>`:''}
+<tr class="sub"><td>TOTAL</td><td>${fmt2(s.inversionTotal)}</td><td>100%</td></tr>
+</tbody></table>
+${narr(nInv)}
+${pie}
+</div>
+
+<!-- 2. INGRESOS Y GASTOS -->
+<div class="pb">
+<div class="sec-header"><span class="sec-num">2</span><span class="sec-title">Proyección de ingresos</span></div>
+${tIng}
+${narr(nIng1)}
+${narr(nIng2)}
+${pie}
+</div>
+
+<!-- 2b. GASTOS -->
+<div class="pb">
+<div class="sec-header"><span class="sec-num">2b</span><span class="sec-title">Proyección de gastos operativos</span></div>
+${tGas}
+${pie}
+</div>
+
+<!-- 3. CUENTA DE RESULTADOS -->
+<div class="pb">
+<div class="sec-header"><span class="sec-num">3</span><span class="sec-title">Cuenta de resultados proyectada</span></div>
+${tPyg}
+<div class="sub-h">Ratios de rentabilidad por año</div>
+<table><thead><tr><th>Ratio</th>${yrs.map(y=>`<th>Año ${y}</th>`).join('')}</tr></thead><tbody>
+<tr><td>Margen bruto (%)</td>${s.pyg.map(p=>`<td>${p.ing>0?fmtPn2(p.mb/p.ing*100):'—'}</td>`).join('')}</tr>
+<tr><td>Margen EBITDA (%)</td>${s.pyg.map(p=>`<td>${p.ing>0?fmtPn2(p.ebitda/p.ing*100):'—'}</td>`).join('')}</tr>
+<tr><td>Margen EBIT (%)</td>${s.pyg.map(p=>`<td>${p.ing>0?fmtPn2(p.ebit/p.ing*100):'—'}</td>`).join('')}</tr>
+<tr><td>Margen neto (%)</td>${s.pyg.map(p=>`<td class="${p.rn<0?'neg':''}">${p.ing>0?fmtPn2(p.rn/p.ing*100):'—'}</td>`).join('')}</tr>
+</tbody></table>
+${narr(nPyg)}
+${pie}
+</div>
+
+<!-- 4. BALANCE -->
+<div class="pb">
+<div class="sec-header"><span class="sec-num">4</span><span class="sec-title">Balance proyectado</span></div>
+${tBal}
+${narr(nBal)}
+${pie}
+</div>
+
+<!-- 5. FLUJOS -->
+<div class="pb">
+<div class="sec-header"><span class="sec-num">5</span><span class="sec-title">Flujos de caja</span></div>
+${tFcf}
+${narr(nFcf)}
+${pie}
+</div>
+
+<!-- 6. VIABILIDAD -->
+<div class="pb">
+<div class="sec-header"><span class="sec-num">6</span><span class="sec-title">Viabilidad y valoración</span></div>
+<div class="sub-h">Indicadores de rentabilidad y viabilidad</div>
+<table><thead><tr><th>Indicador</th><th>Valor</th><th>Referencia</th></tr></thead><tbody>
+<tr><td>VAN del proyecto</td><td class="${s.van>=0?'pos':'neg'}">${fmt2(s.van)}</td><td>Positivo = crea valor</td></tr>
+<tr><td>TIR del proyecto</td><td class="${s.tir>=s.wacc?'pos':'neg'}">${fmtPn2(s.tir*100)}</td><td>WACC = ${fmtPn2(s.wacc*100)} (umbral mínimo)</td></tr>
+<tr><td>TIR del accionista</td><td>${fmtPn2(s.tirEq*100)}</td><td>Ke = ${fmtPn2(s.ke*100)} (coste equity)</td></tr>
+<tr><td>Payback simple</td><td>${s.payback>0?s.payback+' años':'> '+N+' años'}</td><td>—</td></tr>
+<tr><td>Payback descontado</td><td>${s.paybackD>0?s.paybackD+' años':'> '+N+' años'}</td><td>—</td></tr>
+${s.met!=='none'?`<tr><td>Valor terminal (${s.met==='multiple'?'Múltiplo EV/EBITDA ×'+gv('s_vtMult'):'Gordon Growth'})</td><td>${fmt2(s.vt)}</td><td>Descontado: ${fmt2(s.vtDesc)}</td></tr>`:''}
+</tbody></table>
+<div class="sub-h">Indicadores por año</div>
+<table><thead><tr><th>Indicador</th>${yrs.map(y=>`<th>Año ${y}</th>`).join('')}</tr></thead><tbody>
+<tr><td>EBITDA</td>${s.pyg.map(p=>`<td class="${p.ebitda<0?'neg':''}">${fmt2(p.ebitda)}</td>`).join('')}</tr>
+<tr><td>Margen EBITDA</td>${yrs.map(y=>`<td>${s.ingTot(y)>0?fmtPn2(s.pyg[y-1].ebitda/s.ingTot(y)*100):'—'}</td>`).join('')}</tr>
+<tr><td>DSCR (cobertura deuda)</td>${yrs.map(y=>`<td class="${s.dscr(y)>=1.2?'pos':s.dscr(y)<1?'neg':''}">${fmtX2(Math.min(s.dscr(y),99))}</td>`).join('')}</tr>
+<tr><td>Deuda / EBITDA</td>${yrs.map(y=>`<td>${fmtX2(Math.min(s.dEbitda(y),99))}</td>`).join('')}</tr>
+<tr><td>Cobertura intereses (EBIT/Int)</td>${yrs.map(y=>`<td class="${s.covInt(y)>=1?'pos':'neg'}">${fmtX2(Math.min(s.covInt(y),99))}</td>`).join('')}</tr>
+<tr><td>Punto equilibrio (ventas mín.)</td>${yrs.map(y=>`<td>${fmt2(s.peq(y))}</td>`).join('')}</tr>
+<tr><td>EVA</td>${yrs.map(y=>`<td class="${s.eva(y)>=0?'pos':'neg'}">${fmt2(s.eva(y))}</td>`).join('')}</tr>
+</tbody></table>
+<div class="sub-h">Coste de capital (WACC)</div>
+<table><thead><tr><th>Componente</th><th>Valor</th><th>Fórmula / nota</th></tr></thead><tbody>
+<tr><td>Tasa libre de riesgo (Rf)</td><td>${fmtP2(s.rf)}</td><td>Bono soberano de referencia</td></tr>
+<tr><td>Prima de riesgo de mercado (Rm − Rf)</td><td>${fmtP2(s.rm)}</td><td>Prima histórica de mercado</td></tr>
+<tr><td>Beta del sector (β)</td><td>${s.beta.toFixed(2)}</td><td>Sensibilidad al mercado</td></tr>
+<tr><td>Prima de riesgo específico</td><td>${fmtP2(s.prim)}</td><td>Tamaño, liquidez, etc.</td></tr>
+<tr class="sub"><td>Ke — coste del equity</td><td>${fmtP2(s.ke)}</td><td>Rf + β·(Rm−Rf) + prima</td></tr>
+<tr><td>Kd — coste de la deuda (bruto)</td><td>${fmtP2(s.kd)}</td><td>Tipo de interés préstamo tramo 1</td></tr>
+<tr><td>Kd neto de impuestos [Kd·(1−t)]</td><td>${fmtP2(s.kd*(1-s.IS))}</td><td>Escudo fiscal IS = ${fmtP2(s.IS)}</td></tr>
+<tr class="ebitda"><td>WACC</td><td>${fmtP2(s.wacc)}</td><td>E/(E+D)·Ke + D/(E+D)·Kd·(1−t)</td></tr>
+</tbody></table>
+${narr(nViab)}
+${pie}
+</div>
+
+<!-- 7. RIESGOS -->
+<div class="pb">
+<div class="sec-header"><span class="sec-num">7</span><span class="sec-title">Riesgos y sensibilidad</span></div>
+<div class="esc-g">
+  <div class="esc-c base"><div class="esc-cl">Escenario base</div>
+    <div class="esc-ki"><span class="ek">VAN</span><span class="ev">${fmt2(s.rBase.van)}</span></div>
+    <div class="esc-ki"><span class="ek">TIR</span><span class="ev">${fmtPn2(s.rBase.tir*100)}</span></div>
+    <div class="esc-ki"><span class="ek">EBITDA año 1</span><span class="ev">${fmt2(s.rBase.ebitda1)}</span></div>
+    <div class="esc-ki"><span class="ek">DSCR mínimo</span><span class="ev">${fmtX2(s.rBase.dscrMin)}</span></div>
+  </div>
+  <div class="esc-c pes"><div class="esc-cl">Escenario pesimista</div>
+    <div class="esc-ki"><span class="ek">VAN</span><span class="ev">${fmt2(s.rPes.van)}</span></div>
+    <div class="esc-ki"><span class="ek">TIR</span><span class="ev">${fmtPn2(s.rPes.tir*100)}</span></div>
+    <div class="esc-ki"><span class="ek">EBITDA año 1</span><span class="ev">${fmt2(s.rPes.ebitda1)}</span></div>
+    <div class="esc-ki"><span class="ek">DSCR mínimo</span><span class="ev">${fmtX2(s.rPes.dscrMin)}</span></div>
+  </div>
+  <div class="esc-c cri"><div class="esc-cl">Escenario de crisis</div>
+    <div class="esc-ki"><span class="ek">VAN</span><span class="ev">${fmt2(s.rCri.van)}</span></div>
+    <div class="esc-ki"><span class="ek">TIR</span><span class="ev">${fmtPn2(s.rCri.tir*100)}</span></div>
+    <div class="esc-ki"><span class="ek">EBITDA año 1</span><span class="ev">${fmt2(s.rCri.ebitda1)}</span></div>
+    <div class="esc-ki"><span class="ek">DSCR mínimo</span><span class="ev">${fmtX2(s.rCri.dscrMin)}</span></div>
+  </div>
+</div>
+${narr(nRie1)}
+${narr(nRie2)}
+${pie}
+</div>
+
+<!-- 8. ESTRATEGIA -->
+<div class="pb">
+<div class="sec-header"><span class="sec-num">8</span><span class="sec-title">Decisiones estratégicas</span></div>
+<div class="sub-h">Parámetros de estructura de capital y política financiera</div>
+<table><thead><tr><th>Dimensión</th><th>Valor del plan</th><th>Referencia</th></tr></thead><tbody>
+<tr><td>Ratio deuda / equity (D/E)</td><td>${(s.equity+s.subv)>0?(s.totalDeuda/(s.equity+s.subv)).toFixed(2)+'x':'—'}</td><td>Benchmark sectorial</td></tr>
+<tr><td>WACC</td><td>${fmtPn2(s.wacc*100)}</td><td>Coste de oportunidad del capital</td></tr>
+<tr><td>Ke (coste del equity)</td><td>${fmtPn2(s.ke*100)}</td><td>Estimado por CAPM</td></tr>
+<tr><td>Política de dividendos</td><td>${fmtPn2((1-s.pRes)*100)} del resultado neto</td><td>Decisión del promotor</td></tr>
+<tr><td>Porcentaje a reservas</td><td>${fmtPn2(s.pRes*100)}</td><td>Refuerzo del patrimonio neto</td></tr>
+<tr><td>VAN (con valor terminal)</td><td class="${s.van>=0?'pos':'neg'}">${fmt2(s.van)}</td><td>${s.van>=0?'Positivo: crea valor':'Negativo: destruye valor'}</td></tr>
+${s.met!=='none'?`<tr><td>Valor terminal</td><td>${fmt2(s.vt)}</td><td>${s.met==='multiple'?'Múltiplo EV/EBITDA ×'+gv('s_vtMult'):s.met==='gordon'?'Gordon Growth g='+gv('s_vtG')+'%':'—'}</td></tr>`:''}
+</tbody></table>
+<div class="sub-h">Distribución de resultados por año</div>
+<table><thead><tr><th>Concepto</th>${yrs.map(y=>`<th>Año ${y}</th>`).join('')}</tr></thead><tbody>
+<tr><td>Resultado neto</td>${s.pyg.map(p=>`<td class="${p.rn<0?'neg':''}">${fmt2(p.rn)}</td>`).join('')}</tr>
+<tr><td>Dividendos distribuidos</td>${s.pyg.map(p=>`<td class="${p.divid>0?'pos':''}">${fmt2(-p.divid)}</td>`).join('')}</tr>
+<tr class="sub"><td>Resultado retenido (reservas)</td>${s.pyg.map(p=>`<td>${fmt2(p.res)}</td>`).join('')}</tr>
+<tr><td>Patrimonio neto (cierre)</td>${s.bal.map(b=>`<td>${fmt2(b.pn)}</td>`).join('')}</tr>
+<tr><td>Reservas acumuladas (cierre)</td>${s.bal.map((b,i)=>`<td>${fmt2(b.reservasAcu+s.pyg[i].res)}</td>`).join('')}</tr>
+</tbody></table>
+${narr(nEst1)}
+${narr(nEst2)}
+${narr(nConc)}
+${pie}
+</div>
+
+<!-- ANEXO A -->
+<div class="pb">
+<div class="sec-header"><span class="sec-num">A</span><span class="sec-title">Anexo A — Amortización del inmovilizado</span></div>
+${tAmoInm}
+${pie}
+</div>
+
+<!-- ANEXO B -->
+<div class="pb">
+<div class="sec-header"><span class="sec-num">B</span><span class="sec-title">Anexo B — Cuadro de amortización de la deuda</span></div>
+${tDeuda}
+${pie}
+</div>
+
+<!-- ANEXO C -->
+<div class="pb">
+<div class="sec-header"><span class="sec-num">C</span><span class="sec-title">Anexo C — Balance proyectado completo</span></div>
+${tBal}
+${pie}
+</div>
+
+<!-- ANEXO D -->
+<div class="pb">
+<div class="sec-header"><span class="sec-num">D</span><span class="sec-title">Anexo D — Flujos de caja completos</span></div>
+${tFcf}
+${pie}
+</div>
+
+<!-- ANEXO E -->
+<div class="pb">
+<div class="sec-header"><span class="sec-num">E</span><span class="sec-title">Anexo E — Análisis de sensibilidad</span></div>
+${tSensE}
+${pie}
+</div>
+
+</div></body></html>`;
+
+  const filename = (nombre.replace(/[^a-zA-Z0-9_\-áéíóúÁÉÍÓÚñÑ ]/g,'').trim()||'Plan-Financiero').replace(/ /g,'-')+'_informe.html';
+  try {
+    const blob=new Blob([html],{type:'text/html;charset=utf-8'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;a.download=filename;
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    setTimeout(()=>URL.revokeObjectURL(url),15000);
+  } catch(e2){
+    const a=document.createElement('a');
+    a.href='data:text/html;charset=utf-8,'+encodeURIComponent(html);
+    a.download=filename;
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  INICIALIZACIÓN
+// ═══════════════════════════════════════════════════════════
+function init(){
+  const hoy=new Date().toISOString().split('T')[0];
+
+  // Intentar restaurar sesión guardada
+  const restored = loadSession();
+
+  if(!restored){
+    // Valores por defecto (primera vez o tras borrar)
+    const fd=document.getElementById('s_fecha');
+    if(fd) fd.value=hoy;
+
+    invRows=[
+      {nombre:'Equipamiento informático',imp:15000,vida:5},
+      {nombre:'Mobiliario y acondicionamiento',imp:8000,vida:10},
+      {nombre:'Aplicaciones informáticas',imp:5000,vida:3},
+    ];
+    buildInv();
+
+    ingRows=[
+      {nombre:'Consultoría',base:80000,g:10},
+      {nombre:'Formación',base:20000,g:5},
+    ];
+    buildIng();
+
+    perRows=[
+      {nombre:'Equipo',coste:35000,g:3},
+    ];
+    buildPer();
+  } else {
+    // Indicar que se han recuperado datos
+    const st=document.getElementById('ls-status');
+    if(st) st.textContent='✔ Datos restaurados de la sesión anterior';
+  }
+
+  // Activar autoguardado
+  setupAutosave();
+
+  // Calcular al inicio
+  setTimeout(calc,100);
+}
+
+// ══ PASSWORD GATE ══
+const PW_KEY = 'pfp_auth_v1';
+const CORRECT_PW = 'uclm2024'; // ← cambia esta contraseña
+
+function checkPw(){
+  const val = document.getElementById('pw-input').value;
+  if(val === CORRECT_PW){
+    try{ sessionStorage.setItem(PW_KEY,'1'); }catch(e){}
+    showApp();
+  } else {
+    const err = document.getElementById('pw-err');
+    err.textContent = 'Contraseña incorrecta. Inténtalo de nuevo.';
+    document.getElementById('pw-input').value='';
+    document.getElementById('pw-input').focus();
+    setTimeout(()=>{ if(err) err.textContent=''; },3000);
+  }
+}
+
+function showApp(){
+  document.getElementById('pw-gate').style.display='none';
+  document.getElementById('app-wrapper').style.display='';
+  if(!window._appInited){ window._appInited=true; init(); }
+}
+
+document.addEventListener('DOMContentLoaded', function(){
+  // Check if already authenticated in this browser session
+  let auth = false;
+  try{ auth = sessionStorage.getItem(PW_KEY)==='1'; }catch(e){}
+  if(auth){
+    showApp();
+  } else {
+    document.getElementById('pw-gate').style.display='flex';
+    document.getElementById('app-wrapper').style.display='none';
+    setTimeout(()=>document.getElementById('pw-input').focus(),100);
+  }
+});
+</script>
+</body>
+</html>
