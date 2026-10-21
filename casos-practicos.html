@@ -1,0 +1,2101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Casos Prácticos — Planificación Financiera</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,300;0,7..72,400;0,7..72,600;1,7..72,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ===== TOKENS ===== */
+:root {
+  --stone:   #C8B89A;
+  --juniper: #4A6741;
+  --river:   #2C5F7A;
+  --rust:    #8B4A2F;
+  --amber:   #B07D2E;
+  --ink:     #1C1F1A;
+  --ink2:    #3A3D38;
+  --muted:   #6B6F68;
+  --paper:   #F7F4EE;
+  --paper2:  #EDE9E0;
+  --chalk:   #FFFFFF;
+  --border:  #D8D3C8;
+
+  --serif: 'Literata', Georgia, serif;
+  --sans:  'Inter', system-ui, sans-serif;
+
+  --r: 4px;
+  --r-lg: 8px;
+}
+
+/* ===== RESET ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; scroll-behavior: smooth; }
+body {
+  font-family: var(--sans);
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ===== HEADER GLOBAL ===== */
+.site-header {
+  background: var(--ink);
+  color: var(--chalk);
+  padding: 0 clamp(16px, 5vw, 64px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.site-header .logo {
+  font-family: var(--serif);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--chalk);
+  text-decoration: none;
+}
+.site-header .logo span { color: var(--stone); }
+.site-header nav { display: flex; gap: 28px; }
+.site-header nav a {
+  font-size: 13px;
+  color: rgba(255,255,255,.65);
+  text-decoration: none;
+  transition: color .15s;
+}
+.site-header nav a:hover { color: var(--chalk); }
+
+/* ===== VISTAS ===== */
+.view { display: none; }
+.view.active { display: block; }
+
+/* ===== ÍNDICE ===== */
+.index-hero {
+  padding: clamp(48px, 8vw, 96px) clamp(16px, 5vw, 64px) clamp(32px, 5vw, 56px);
+  max-width: 960px;
+  margin: 0 auto;
+}
+.index-hero h1 {
+  font-family: var(--serif);
+  font-size: clamp(28px, 4vw, 44px);
+  font-weight: 300;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  max-width: 22ch;
+  margin-bottom: 20px;
+}
+.index-hero p {
+  font-size: 15px;
+  color: var(--muted);
+  max-width: 56ch;
+  line-height: 1.7;
+}
+.index-hero .pill {
+  display: inline-block;
+  background: var(--paper2);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 20px;
+}
+
+.cases-grid {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 clamp(16px, 5vw, 64px) 80px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+
+.case-card {
+  background: var(--chalk);
+  padding: 28px 28px 24px;
+  cursor: pointer;
+  transition: background .15s;
+  position: relative;
+  border-left: 3px solid transparent;
+}
+.case-card:hover { background: var(--paper); }
+.case-card.available { border-left-color: var(--sector-color, var(--juniper)); }
+.case-card.soon { opacity: .6; cursor: default; }
+.case-card.soon:hover { background: var(--chalk); }
+
+.card-tag {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--sector-color, var(--muted));
+  text-transform: none;
+  letter-spacing: .03em;
+  margin-bottom: 10px;
+}
+.case-card h2 {
+  font-family: var(--serif);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+.case-card .subtitle {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+  margin-bottom: 16px;
+}
+.case-meta {
+  display: flex;
+  gap: 16px;
+  font-size: 12px;
+  color: var(--muted);
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+  margin-top: auto;
+}
+.case-meta strong { color: var(--ink2); font-weight: 500; }
+
+.badge-soon {
+  position: absolute;
+  top: 16px; right: 16px;
+  background: var(--paper2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 3px 10px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* ===== CASO INDIVIDUAL ===== */
+.case-view {
+  max-width: 740px;
+  margin: 0 auto;
+  padding: clamp(32px, 6vw, 64px) clamp(16px, 5vw, 32px) 100px;
+}
+
+.breadcrumb {
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 32px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.breadcrumb a {
+  color: var(--muted);
+  text-decoration: none;
+  cursor: pointer;
+}
+.breadcrumb a:hover { color: var(--ink); }
+.breadcrumb span { color: var(--border); }
+
+.case-header { margin-bottom: 40px; }
+.case-sector-tag {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sector-color, var(--juniper));
+  margin-bottom: 12px;
+  display: block;
+}
+.case-header h1 {
+  font-family: var(--serif);
+  font-size: clamp(24px, 3.5vw, 38px);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin-bottom: 12px;
+}
+.case-header .lead {
+  font-size: 16px;
+  color: var(--ink2);
+  line-height: 1.7;
+  max-width: 62ch;
+  font-family: var(--serif);
+  font-style: italic;
+}
+.case-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+.case-pill {
+  background: var(--paper2);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 12px;
+  color: var(--ink2);
+}
+
+/* Secciones del caso */
+.case-section {
+  margin-bottom: 40px;
+  padding-left: 20px;
+  border-left: 2px solid var(--border);
+}
+.case-section.highlight {
+  border-left-color: var(--sector-color, var(--juniper));
+}
+.case-section h2 {
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 12px;
+  letter-spacing: -0.01em;
+}
+.case-section h3 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink2);
+  margin: 20px 0 8px;
+}
+.case-section p {
+  font-size: 14px;
+  color: var(--ink2);
+  line-height: 1.75;
+  max-width: 65ch;
+  margin-bottom: 10px;
+}
+.case-section ul, .case-section ol {
+  padding-left: 20px;
+  margin-bottom: 10px;
+}
+.case-section li {
+  font-size: 14px;
+  color: var(--ink2);
+  line-height: 1.7;
+  margin-bottom: 4px;
+}
+
+/* Tabla de datos */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  margin: 16px 0;
+}
+.data-table th {
+  background: var(--paper2);
+  padding: 8px 12px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--ink2);
+  border-bottom: 1px solid var(--border);
+}
+.data-table td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--ink2);
+  vertical-align: top;
+}
+.data-table tr:last-child td { border-bottom: none; }
+.data-table .num { font-family: 'Courier New', monospace; text-align: right; color: var(--ink); }
+.data-table .total td { font-weight: 600; background: var(--paper); }
+
+/* Bloque de cálculo pendiente */
+.calc-box {
+  background: var(--paper2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 18px 20px;
+  margin: 16px 0;
+}
+.calc-box .calc-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.calc-box .calc-formula {
+  font-family: 'Courier New', monospace;
+  font-size: 13px;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+.calc-box .calc-hint {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* Preguntas guía */
+.questions-block {
+  background: var(--chalk);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 24px;
+  margin: 32px 0;
+}
+.questions-block h3 {
+  font-family: var(--serif);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 16px;
+}
+.question-item {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 16px;
+  align-items: flex-start;
+}
+.question-item:last-child { margin-bottom: 0; }
+.q-num {
+  font-family: var(--serif);
+  font-size: 18px;
+  font-weight: 300;
+  color: var(--sector-color, var(--juniper));
+  line-height: 1.4;
+  min-width: 24px;
+}
+.q-text {
+  font-size: 14px;
+  color: var(--ink2);
+  line-height: 1.65;
+}
+.q-text em { color: var(--muted); font-style: normal; font-size: 12px; display: block; margin-top: 3px; }
+
+/* Pistas desplegables */
+.hint-block {
+  margin: 24px 0;
+}
+.hint-toggle {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 8px 14px;
+  font-size: 13px;
+  color: var(--muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: border-color .15s, color .15s;
+  font-family: var(--sans);
+}
+.hint-toggle:hover { border-color: var(--ink2); color: var(--ink); }
+.hint-toggle .arrow { transition: transform .2s; display: inline-block; }
+.hint-toggle.open .arrow { transform: rotate(90deg); }
+.hint-content {
+  display: none;
+  background: var(--paper2);
+  border: 1px solid var(--border);
+  border-top: none;
+  border-radius: 0 0 var(--r) var(--r);
+  padding: 16px 18px;
+  font-size: 13px;
+  color: var(--ink2);
+  line-height: 1.7;
+}
+.hint-content ul { padding-left: 18px; }
+.hint-content li { margin-bottom: 4px; }
+
+/* Diagrama de flujo simplificado */
+.flow-diagram {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin: 20px 0;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.flow-node {
+  background: var(--chalk);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 10px 14px;
+  font-size: 12px;
+  color: var(--ink2);
+  text-align: center;
+  min-width: 90px;
+}
+.flow-node strong { display: block; font-size: 11px; color: var(--muted); font-weight: 500; margin-bottom: 2px; }
+.flow-node.accent { border-color: var(--sector-color, var(--juniper)); background: var(--paper2); }
+.flow-arrow {
+  color: var(--muted);
+  font-size: 16px;
+  padding: 0 2px;
+}
+
+/* Alerta trampa */
+.trap-alert {
+  border-left: 3px solid var(--amber);
+  background: #FDF8EE;
+  padding: 14px 18px;
+  border-radius: 0 var(--r) var(--r) 0;
+  margin: 16px 0;
+  font-size: 13px;
+  color: var(--ink2);
+  line-height: 1.65;
+}
+.trap-alert strong { color: var(--rust); }
+
+/* Resumen para la app */
+.app-summary {
+  background: var(--ink);
+  color: var(--chalk);
+  border-radius: var(--r-lg);
+  padding: 28px;
+  margin: 40px 0;
+}
+.app-summary h3 {
+  font-family: var(--serif);
+  font-size: 18px;
+  font-weight: 400;
+  margin-bottom: 20px;
+  color: var(--stone);
+}
+.app-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255,255,255,.1);
+  font-size: 13px;
+  gap: 16px;
+}
+.app-row:last-child { border-bottom: none; }
+.app-row .field { color: rgba(255,255,255,.6); }
+.app-row .value { font-family: 'Courier New', monospace; color: var(--chalk); text-align: right; }
+.app-row .value.calc { color: var(--stone); font-style: italic; }
+.app-section-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--stone);
+  margin: 16px 0 6px;
+  letter-spacing: .06em;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 600px) {
+  .cases-grid { grid-template-columns: 1fr; }
+  .flow-diagram { flex-direction: column; align-items: flex-start; }
+  .flow-arrow { transform: rotate(90deg); }
+  .app-row { flex-direction: column; gap: 2px; }
+  .app-row .value { text-align: left; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="logo" href="#" onclick="showIndex()">Planificación <span>Financiera</span></a>
+  <nav>
+    <a href="#" onclick="showIndex()">Casos prácticos</a>
+    <a href="planificacion-financiera.html" target="_blank" rel="noopener">Abrir app</a>
+  </nav>
+</header>
+
+<!-- ===== VISTA ÍNDICE ===== -->
+<div class="view active" id="view-index">
+  <div class="index-hero">
+    <div class="pill">Curso 2026–27</div>
+    <h1>Casos prácticos de planificación financiera</h1>
+    <p>Cada caso presenta un negocio turístico real situado en distintos contextos geográficos: Cuenca, Valencia, Málaga y Madrid. Lee el enunciado, extrae las hipótesis e introdúcelas en la app de planificación para construir el plan financiero completo.</p>
+  </div>
+
+  <div class="cases-grid">
+
+    <!-- CASO 01 — XPLORA Cuenca -->
+    <div class="case-card available" style="--sector-color: #4A6741" onclick="showCase('xplora')">
+      <div class="card-tag">Experiencias turísticas</div>
+      <h2>XPLORA Cuenca</h2>
+      <p class="subtitle">Empresa de tours experienciales y talleres culturales en la ciudad Patrimonio de la Humanidad.</p>
+      <div class="case-meta">
+        <div><strong>Horizonte</strong><br>5 años</div>
+        <div><strong>Dificultad</strong><br>Media</div>
+        <div><strong>Lección clave</strong><br>FM y liquidez año 1</div>
+      </div>
+    </div>
+
+    <!-- CASO 02 — PALADAR -->
+    <div class="case-card available" style="--sector-color: #8B4A2F" onclick="showCase('paladar')">
+      <div class="card-tag">Restauración de autor · Valencia</div>
+      <h2>PALADAR</h2>
+      <p class="subtitle">Restaurante de cocina valenciana de autor en Ruzafa. Alta inversión inicial y punto de equilibrio exigente.</p>
+      <div class="case-meta">
+        <div><strong>Horizonte</strong><br>5 años</div>
+        <div><strong>Dificultad</strong><br>Media</div>
+        <div><strong>Lección clave</strong><br>Punto muerto y margen</div>
+      </div>
+    </div>
+
+    <!-- CASO 03 — SERRANÍA SLOW -->
+    <div class="case-card available" style="--sector-color: #7A5C2E" onclick="showCase('serranía')">
+      <div class="card-tag">Turismo rural · Cuenca</div>
+      <h2>SERRANÍA SLOW</h2>
+      <p class="subtitle">Casa rural con turismo experiencial en la Serranía de Cuenca. Estacionalidad extrema y FM como colchón.</p>
+      <div class="case-meta">
+        <div><strong>Horizonte</strong><br>5 años</div>
+        <div><strong>Dificultad</strong><br>Media-alta</div>
+        <div><strong>Lección clave</strong><br>Estacionalidad y FM</div>
+      </div>
+    </div>
+
+    <!-- CASO 04 — MÁLAGA CRUISE HUB -->
+    <div class="case-card available" style="--sector-color: #2C5F7A" onclick="showCase('crucero')">
+      <div class="card-tag">Turismo receptivo B2B · Málaga</div>
+      <h2>MÁLAGA CRUISE HUB</h2>
+      <p class="subtitle">Agencia receptiva para cruceristas. Cobro diferido a navieras: NOF elevadas y necesidad de crédito a clientes.</p>
+      <div class="case-meta">
+        <div><strong>Horizonte</strong><br>5 años</div>
+        <div><strong>Dificultad</strong><br>Alta</div>
+        <div><strong>Lección clave</strong><br>B2B vs B2C · NOF altas</div>
+      </div>
+    </div>
+
+    <!-- CASO 05 — CAPITAL EVENTS -->
+    <div class="case-card available" style="--sector-color: #4A3F7A" onclick="showCase('events')">
+      <div class="card-tag">Eventos MICE · Madrid</div>
+      <h2>CAPITAL EVENTS</h2>
+      <p class="subtitle">Empresa de eventos corporativos y congresos en Madrid. Cobros anticipados: CTT negativo y autofinanciación operativa.</p>
+      <div class="case-meta">
+        <div><strong>Horizonte</strong><br>5 años</div>
+        <div><strong>Dificultad</strong><br>Alta</div>
+        <div><strong>Lección clave</strong><br>Cobro anticipado · NOF negativas</div>
+      </div>
+    </div>
+
+  </div>
+</div><!-- /view-index -->
+
+
+<!-- ===== VISTA CASO XPLORA ===== -->
+<div class="view" id="view-xplora">
+<div class="case-view">
+
+  <div class="breadcrumb">
+    <a onclick="showIndex()">Casos prácticos</a>
+    <span>›</span>
+    <span>XPLORA Cuenca</span>
+  </div>
+
+  <div class="case-header">
+    <span class="case-sector-tag" style="--sector-color:#4A6741">Experiencias turísticas · Caso 01</span>
+    <h1>XPLORA Cuenca</h1>
+    <p class="lead">Dos emprendedores conquenses quieren convertir el patrimonio de su ciudad en experiencias memorables. Los números dirán si el proyecto aguanta.</p>
+    <div class="case-pills">
+      <span class="case-pill">Horizonte 5 años</span>
+      <span class="case-pill">Dificultad media</span>
+      <span class="case-pill">Dos líneas de ingreso</span>
+      <span class="case-pill">PMC ponderado</span>
+    </div>
+  </div>
+
+  <!-- NARRATIVA -->
+  <div class="case-section">
+    <h2>El negocio</h2>
+    <p>Laura Cañas y Marcos Téllez llevan años trabajando como guías turísticos en Cuenca. En 2025 deciden dar el salto y crear <strong>XPLORA Cuenca S.L.</strong>, una empresa de experiencias turísticas diferenciadas: rutas fotográficas al amanecer en las Casas Colgadas, talleres de arte abstracto inspirados en el Museo, escape rooms ambientados en la historia medieval de la ciudad, y visitas nocturnas al Barrio del Castillo con actores locales.</p>
+    <p>El modelo tiene dos canales de venta: venta directa en su web y taquilla (cobro inmediato) y acuerdos con agencias y plataformas como Airbnb Experiences y GetYourGuide (que pagan con retraso). Esta dualidad tiene consecuencias financieras importantes que el plan debe contemplar.</p>
+
+    <div class="flow-diagram">
+      <div class="flow-node accent"><strong>Inversión</strong>Web + equipos<br>+ talleres</div>
+      <div class="flow-arrow">›</div>
+      <div class="flow-node"><strong>Operación</strong>Guías, actores<br>materiales</div>
+      <div class="flow-arrow">›</div>
+      <div class="flow-node"><strong>Venta directa</strong>Cobro<br>inmediato</div>
+      <div class="flow-arrow">›</div>
+      <div class="flow-node"><strong>Agencias</strong>Cobro<br>45 días</div>
+    </div>
+  </div>
+
+  <!-- INVERSIÓN -->
+  <div class="case-section highlight" style="--sector-color:#4A6741">
+    <h2>Plan de inversión</h2>
+    <p>Para arrancar la actividad en enero del año 1, Laura y Marcos necesitan los siguientes activos:</p>
+
+    <h3>Activo intangible</h3>
+    <table class="data-table">
+      <thead><tr><th>Elemento</th><th>Valor</th><th>Vida útil</th><th>Valor residual</th></tr></thead>
+      <tbody>
+        <tr><td>Web + sistema de reservas</td><td class="num">8.000 €</td><td class="num">4 años</td><td class="num">0 €</td></tr>
+        <tr><td>Marca, contenido digital y SEO</td><td class="num">5.000 €</td><td class="num">5 años</td><td class="num">0 €</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Activo material</h3>
+    <table class="data-table">
+      <thead><tr><th>Elemento</th><th>Valor</th><th>Vida útil</th><th>Valor residual</th></tr></thead>
+      <tbody>
+        <tr><td>Equipos fotográficos y audiovisuales</td><td class="num">12.000 €</td><td class="num">5 años</td><td class="num">2.000 €</td></tr>
+        <tr><td>Mobiliario y material talleres cerámica</td><td class="num">6.000 €</td><td class="num">10 años</td><td class="num">1.000 €</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Necesidades de circulante</h3>
+    <table class="data-table">
+      <thead><tr><th>Concepto</th><th>Importe</th></tr></thead>
+      <tbody>
+        <tr><td>Existencias iniciales (materiales talleres, merchandising)</td><td class="num">3.000 €</td></tr>
+        <tr><td>Tesorería inicial mínima operativa</td><td class="num">5.000 €</td></tr>
+        <tr class="total"><td>Total inversión + circulante</td><td class="num">39.000 €</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- FINANCIACIÓN -->
+  <div class="case-section">
+    <h2>Plan de financiación</h2>
+    <p>Los socios aportan sus ahorros y solicitan un préstamo ICO para emprendedores:</p>
+    <table class="data-table">
+      <thead><tr><th>Fuente</th><th>Importe</th><th>Condiciones</th></tr></thead>
+      <tbody>
+        <tr><td>Capital propio (aportación socios a partes iguales)</td><td class="num">20.000 €</td><td>Sin retribución año 1–2</td></tr>
+        <tr><td>Préstamo ICO emprendedores</td><td class="num">19.000 €</td><td>5 años, 5% anual, cuota constante</td></tr>
+        <tr class="total"><td>Total financiación</td><td class="num">39.000 €</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- INGRESOS -->
+  <div class="case-section highlight" style="--sector-color:#4A6741">
+    <h2>Previsión de ingresos</h2>
+    <p>El mercado objetivo son los visitantes de Cuenca (1,2 millones de pernoctaciones anuales en la provincia). XPLORA estima captar una fracción pequeña pero creciente. Los precios reflejan el segmento medio-alto al que se dirige el proyecto.</p>
+
+    <h3>Año 1 — dos líneas de producto</h3>
+    <table class="data-table">
+      <thead><tr><th>Línea</th><th>Participantes/año</th><th>Precio medio</th><th>Ingresos</th><th>Canal</th><th>PMC</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Tours y experiencias (venta directa)</td>
+          <td class="num">1.200</td>
+          <td class="num">45 €</td>
+          <td class="num">54.000 €</td>
+          <td>Web / taquilla</td>
+          <td class="num">5 días</td>
+        </tr>
+        <tr>
+          <td>Talleres vía agencias y plataformas</td>
+          <td class="num">400</td>
+          <td class="num">60 €</td>
+          <td class="num">24.000 €</td>
+          <td>Airbnb Exp. / GetYourGuide</td>
+          <td class="num">45 días</td>
+        </tr>
+        <tr class="total">
+          <td>Total ingresos año 1</td>
+          <td class="num">1.600</td>
+          <td></td>
+          <td class="num">78.000 €</td>
+          <td></td>
+          <td class="num">¿?</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="trap-alert">
+      <strong>Cálculo previo obligatorio:</strong> Antes de introducir el PMC en la app, debes calcular el <strong>período medio de cobro ponderado</strong> por el peso de cada línea sobre el total de ingresos. La fórmula es:<br><br>
+      PMC ponderado = (Ingresos línea A × PMC_A + Ingresos línea B × PMC_B) / Ingresos totales
+    </div>
+
+    <div class="calc-box">
+      <div class="calc-label">Tu cálculo</div>
+      <div class="calc-formula">PMC = (54.000 × 5 + 24.000 × 45) / 78.000 = _____ días</div>
+      <div class="calc-hint">Este es el valor que introducirás en el campo "PM Cobro" de la app. Redondea al entero más próximo.</div>
+    </div>
+
+    <div class="hint-block">
+      <button class="hint-toggle" onclick="toggleHint(this)">
+        <span class="arrow">›</span> Ver pista si estás bloqueado
+      </button>
+      <div class="hint-content">
+        <ul>
+          <li>Numerador: (54.000 × 5) + (24.000 × 45) = 270.000 + 1.080.000 = 1.350.000</li>
+          <li>Denominador: 78.000</li>
+          <li>Resultado: 1.350.000 / 78.000 ≈ <strong>17 días</strong></li>
+          <li>Reflexiona: ¿por qué el PMC ponderado se acerca más al de la venta directa (5 días) que al de las agencias (45 días)? ¿Qué significa eso para el FM?</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Tasas de crecimiento años 2–5</h3>
+    <table class="data-table">
+      <thead><tr><th>Año</th><th>Crecimiento ventas</th><th>Justificación</th></tr></thead>
+      <tbody>
+        <tr><td>Año 2</td><td class="num">+25%</td><td>Consolidación + acuerdos con más agencias</td></tr>
+        <tr><td>Año 3</td><td class="num">+20%</td><td>Expansión a nueva experiencia (senderismo nocturno Serranía)</td></tr>
+        <tr><td>Año 4</td><td class="num">+15%</td><td>Madurez del mercado local</td></tr>
+        <tr><td>Año 5</td><td class="num">+10%</td><td>Estabilización</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- COSTES -->
+  <div class="case-section">
+    <h2>Estructura de costes</h2>
+
+    <h3>Aprovisionamientos (año 1)</h3>
+    <table class="data-table">
+      <thead><tr><th>Concepto</th><th>Importe año 1</th><th>Evolución</th></tr></thead>
+      <tbody>
+        <tr><td>Materiales talleres, comisiones plataformas, consumibles</td><td class="num">18.000 €</td><td>Proporcional a ventas</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:13px;color:var(--muted);margin-top:8px">PM Almacenamiento: <strong>20 días</strong> &nbsp;|&nbsp; PM Pago a proveedores: <strong>15 días</strong></p>
+
+    <h3>Gastos de personal (año 1)</h3>
+    <table class="data-table">
+      <thead><tr><th>Puesto</th><th>Coste anual</th></tr></thead>
+      <tbody>
+        <tr><td>Coordinador general (Laura Cañas, dedicación completa)</td><td class="num">22.000 €</td></tr>
+        <tr><td>Guías y actores freelance (promedio año 1)</td><td class="num">6.000 €</td></tr>
+        <tr class="total"><td>Total personal año 1</td><td class="num">28.000 €</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:13px;color:var(--muted);margin-top:8px">Los costes de personal crecen un 5% anual a partir del año 2.</p>
+
+    <h3>Otros gastos operativos (año 1)</h3>
+    <table class="data-table">
+      <thead><tr><th>Concepto</th><th>Importe</th></tr></thead>
+      <tbody>
+        <tr><td>Alquiler de espacios (sala talleres, locales eventos)</td><td class="num">6.000 €</td></tr>
+        <tr><td>Seguros, licencias, gestoría</td><td class="num">2.500 €</td></tr>
+        <tr><td>Marketing digital y publicidad</td><td class="num">3.500 €</td></tr>
+        <tr class="total"><td>Total otros gastos año 1</td><td class="num">12.000 €</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:13px;color:var(--muted);margin-top:8px">Otros gastos crecen un 3% anual a partir del año 2.</p>
+  </div>
+
+  <!-- HIPÓTESIS FISCALES -->
+  <div class="case-section">
+    <h2>Hipótesis fiscales y financieras</h2>
+    <table class="data-table">
+      <thead><tr><th>Parámetro</th><th>Valor</th></tr></thead>
+      <tbody>
+        <tr><td>Tipo impositivo (IS)</td><td class="num">25%</td></tr>
+        <tr><td>Coste deuda (préstamo ICO)</td><td class="num">5% anual</td></tr>
+        <tr><td>Coste capital propio (ke estimado)</td><td class="num">12%</td></tr>
+        <tr><td>Tasa de crecimiento perpetuo (g) para valor residual</td><td class="num">2%</td></tr>
+        <tr><td>Dividendos años 1–3</td><td class="num">0 €</td></tr>
+        <tr><td>Dividendos años 4–5</td><td class="num">30% del beneficio neto</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- TRAMPAS DIDÁCTICAS -->
+  <div class="case-section highlight" style="--sector-color:#B07D2E">
+    <h2>Aspectos a analizar con atención</h2>
+
+    <div class="trap-alert">
+      <strong>Trampa 1 — Tesorería:</strong> El VAN del proyecto es positivo. Sin embargo, revisa la tesorería trimestral del año 1. La inversión se realiza en enero, pero la temporada alta comienza en Semana Santa (segundo trimestre). ¿Hay algún trimestre en que la caja caiga a niveles preocupantes? ¿Qué haría un director financiero ante esa situación?
+    </div>
+
+    <div class="trap-alert">
+      <strong>Trampa 2 — Fondo de maniobra:</strong> Con los períodos medios que has calculado, ¿el FM es positivo o negativo? ¿Es esto un problema estructural del negocio o una consecuencia de cómo están financiando el ciclo operativo? Compara con el caso de Five Guys que viste en clase.
+    </div>
+
+    <div class="trap-alert">
+      <strong>Trampa 3 — Sensibilidad:</strong> Analiza qué ocurre si las ventas caen un 20%. ¿El proyecto sigue siendo viable? Teniendo en cuenta que los costes de alquiler de espacios y el coordinador son fijos, ¿qué parte del modelo de negocio es más frágil?
+    </div>
+  </div>
+
+  <!-- RESUMEN PARA LA APP -->
+  <div class="app-summary">
+    <h3>Resumen de datos para introducir en la app</h3>
+
+    <div class="app-section-label">Período de análisis</div>
+    <div class="app-row"><span class="field">Número de años</span><span class="value">5</span></div>
+
+    <div class="app-section-label">Inversión inicial — Intangible</div>
+    <div class="app-row"><span class="field">Web + sistema de reservas</span><span class="value">8.000 € · vida útil 4 años · residual 0</span></div>
+    <div class="app-row"><span class="field">Marca y contenido digital</span><span class="value">5.000 € · vida útil 5 años · residual 0</span></div>
+
+    <div class="app-section-label">Inversión inicial — Material</div>
+    <div class="app-row"><span class="field">Equipos fotográficos y audiovisuales</span><span class="value">12.000 € · vida útil 5 años · residual 2.000 €</span></div>
+    <div class="app-row"><span class="field">Mobiliario y material talleres</span><span class="value">6.000 € · vida útil 10 años · residual 1.000 €</span></div>
+
+    <div class="app-section-label">Circulante inicial</div>
+    <div class="app-row"><span class="field">Existencias iniciales</span><span class="value">3.000 €</span></div>
+    <div class="app-row"><span class="field">Tesorería inicial</span><span class="value">5.000 €</span></div>
+
+    <div class="app-section-label">Financiación</div>
+    <div class="app-row"><span class="field">Capital propio</span><span class="value">20.000 €</span></div>
+    <div class="app-row"><span class="field">Deuda (préstamo ICO)</span><span class="value">19.000 € · 5 años · 5%</span></div>
+
+    <div class="app-section-label">Ingresos año 1</div>
+    <div class="app-row"><span class="field">Producto 1: Tours (venta directa)</span><span class="value">1.200 und. × 45 € = 54.000 €</span></div>
+    <div class="app-row"><span class="field">Producto 2: Talleres (agencias)</span><span class="value">400 und. × 60 € = 24.000 €</span></div>
+    <div class="app-row"><span class="field">Tasas de crecimiento años 2–5</span><span class="value">25% / 20% / 15% / 10%</span></div>
+
+    <div class="app-section-label">Períodos medios (a introducir en la app)</div>
+    <div class="app-row"><span class="field">PM Cobro ponderado</span><span class="value calc">Calcula tú: (54.000×5 + 24.000×45) / 78.000</span></div>
+    <div class="app-row"><span class="field">PM Almacenamiento</span><span class="value">20 días</span></div>
+    <div class="app-row"><span class="field">PM Pago</span><span class="value">15 días</span></div>
+
+    <div class="app-section-label">Costes año 1</div>
+    <div class="app-row"><span class="field">Aprovisionamientos</span><span class="value">18.000 €</span></div>
+    <div class="app-row"><span class="field">Personal</span><span class="value">28.000 €</span></div>
+    <div class="app-row"><span class="field">Otros gastos</span><span class="value">12.000 €</span></div>
+
+    <div class="app-section-label">Hipótesis fiscales</div>
+    <div class="app-row"><span class="field">Tipo impositivo</span><span class="value">25%</span></div>
+    <div class="app-row"><span class="field">Coste capital propio (ke)</span><span class="value">12%</span></div>
+    <div class="app-row"><span class="field">Crecimiento perpetuo (g)</span><span class="value">2%</span></div>
+  </div>
+
+  <!-- PREGUNTAS GUÍA -->
+  <div class="questions-block" style="--sector-color:#4A6741">
+    <h3>Preguntas de análisis e interpretación</h3>
+
+    <div class="question-item">
+      <span class="q-num">1</span>
+      <div class="q-text">
+        ¿Cuál es el período medio de cobro ponderado de XPLORA Cuenca? ¿Por qué el canal de venta condiciona tanto la liquidez de la empresa?
+        <em>Sección de la app: Fondo de Maniobra</em>
+      </div>
+    </div>
+
+    <div class="question-item">
+      <span class="q-num">2</span>
+      <div class="q-text">
+        Analiza la tesorería trimestral del año 1. ¿En qué trimestre es más tensa? ¿Qué medidas podría tomar Laura y Marcos para evitar problemas de liquidez en ese período?
+        <em>Sección de la app: Presupuesto de Tesorería</em>
+      </div>
+    </div>
+
+    <div class="question-item">
+      <span class="q-num">3</span>
+      <div class="q-text">
+        El FM del año 1, ¿es positivo o negativo? ¿Es esto preocupante dado el modelo de negocio? Compara con el caso de Five Guys estudiado en clase.
+        <em>Sección de la app: Fondo de Maniobra</em>
+      </div>
+    </div>
+
+    <div class="question-item">
+      <span class="q-num">4</span>
+      <div class="q-text">
+        Calcula el VAN y el WACC del proyecto. ¿Crea valor para los socios? ¿A qué tasa de descuento dejaría de ser rentable?
+        <em>Sección de la app: Valoración y WACC</em>
+      </div>
+    </div>
+
+    <div class="question-item">
+      <span class="q-num">5</span>
+      <div class="q-text">
+        Analiza el escenario pesimista (−20% ventas). ¿Sigue siendo viable el proyecto? ¿Qué decisión tomarías si fueras el banco que tiene que aprobar el préstamo ICO?
+        <em>Sección de la app: Análisis de Sensibilidad</em>
+      </div>
+    </div>
+
+    <div class="question-item">
+      <span class="q-num">6</span>
+      <div class="q-text">
+        Redacta una conclusión de viabilidad (máximo 150 palabras) como si fuera el resumen ejecutivo del plan financiero para presentar a un inversor.
+        <em>Reflexión final — no requiere la app</em>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /case-view -->
+</div><!-- /view-xplora -->
+
+
+
+<!-- ===== VISTA CASO PALADAR ===== -->
+<div class="view" id="view-paladar">
+<div class="case-view">
+
+  <div class="breadcrumb">
+    <a onclick="showIndex()">Casos prácticos</a>
+    <span>›</span>
+    <span>PALADAR</span>
+  </div>
+
+  <div class="case-header">
+    <span class="case-sector-tag" style="--sector-color:#8B4A2F">Restauración de autor · Caso 02 · Valencia</span>
+    <h1>PALADAR</h1>
+    <p class="lead">Un chef valenciano con estrella en el currículum abre su primer restaurante propio en Ruzafa. La creatividad está garantizada. Los números, todavía no.</p>
+    <div class="case-pills">
+      <span class="case-pill">Horizonte 5 años</span>
+      <span class="case-pill">Dificultad media</span>
+      <span class="case-pill">Alta inversión inicial</span>
+      <span class="case-pill">Punto de equilibrio</span>
+    </div>
+  </div>
+
+  <div class="case-section">
+    <h2>El negocio</h2>
+    <p>Raúl Ferrer, chef de 34 años con paso por restaurantes con estrella Michelin en Valencia y San Sebastián, decide abrir <strong>PALADAR</strong> en el barrio de Ruzafa, uno de los barrios más dinámicos de Valencia y referencia gastronómica de la ciudad. El concepto: cocina valenciana de autor con producto de proximidad, menú degustación de 7 pases (65 €) y carta de mediodía (precio medio 28 €).</p>
+    <p>El modelo tiene una característica financiera clave: los clientes pagan siempre al contado (efectivo, tarjeta o Bizum). No hay crédito a clientes. Sin embargo, la inversión inicial en la reforma del local y el equipamiento de cocina profesional es muy elevada, lo que hace que el punto de equilibrio sea el reto principal del negocio.</p>
+
+    <div class="flow-diagram">
+      <div class="flow-node accent" style="--sector-color:#8B4A2F"><strong>Reforma</strong>Local Ruzafa<br>cocina prof.</div>
+      <div class="flow-arrow">›</div>
+      <div class="flow-node"><strong>Producción</strong>Producto fresco<br>de mercado</div>
+      <div class="flow-arrow">›</div>
+      <div class="flow-node"><strong>Servicio</strong>Mediodía carta<br>Noche degust.</div>
+      <div class="flow-arrow">›</div>
+      <div class="flow-node"><strong>Cobro</strong>100% contado<br>PMC ≈ 0 días</div>
+    </div>
+  </div>
+
+  <div class="case-section highlight" style="--sector-color:#8B4A2F">
+    <h2>Plan de inversión</h2>
+
+    <h3>Activo material</h3>
+    <table class="data-table">
+      <thead><tr><th>Elemento</th><th>Valor</th><th>Vida útil</th><th>Valor residual</th></tr></thead>
+      <tbody>
+        <tr><td>Reforma integral del local (alquilado)</td><td class="num">55.000 €</td><td class="num">10 años</td><td class="num">0 €</td></tr>
+        <tr><td>Cocina profesional (horno, plancha, frío)</td><td class="num">38.000 €</td><td class="num">10 años</td><td class="num">5.000 €</td></tr>
+        <tr><td>Mobiliario sala (30 comensales)</td><td class="num">18.000 €</td><td class="num">10 años</td><td class="num">2.000 €</td></tr>
+        <tr><td>Vajilla, cristalería y menaje</td><td class="num">6.000 €</td><td class="num">5 años</td><td class="num">500 €</td></tr>
+        <tr><td>Sistema TPV y gestión reservas</td><td class="num">3.000 €</td><td class="num">4 años</td><td class="num">0 €</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Activo intangible</h3>
+    <table class="data-table">
+      <thead><tr><th>Elemento</th><th>Valor</th><th>Vida útil</th><th>Valor residual</th></tr></thead>
+      <tbody>
+        <tr><td>Web, redes sociales y fotografía gastronómica</td><td class="num">4.000 €</td><td class="num">4 años</td><td class="num">0 €</td></tr>
+        <tr><td>Licencias y permisos de apertura</td><td class="num">3.500 €</td><td class="num">5 años</td><td class="num">0 €</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Necesidades de circulante</h3>
+    <table class="data-table">
+      <thead><tr><th>Concepto</th><th>Importe</th></tr></thead>
+      <tbody>
+        <tr><td>Existencias iniciales (bodega, despensa)</td><td class="num">4.500 €</td></tr>
+        <tr><td>Tesorería inicial operativa</td><td class="num">8.000 €</td></tr>
+        <tr class="total"><td>Total inversión</td><td class="num">140.000 €</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="case-section">
+    <h2>Plan de financiación</h2>
+    <table class="data-table">
+      <thead><tr><th>Fuente</th><th>Importe</th><th>Condiciones</th></tr></thead>
+      <tbody>
+        <tr><td>Capital propio (Raúl + inversor familiar)</td><td class="num">60.000 €</td><td>Raúl aporta 40.000 €, familiar 20.000 €</td></tr>
+        <tr><td>Préstamo bancario</td><td class="num">80.000 €</td><td>7 años, 5,5% anual, cuota constante</td></tr>
+        <tr class="total"><td>Total financiación</td><td class="num">140.000 €</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="case-section highlight" style="--sector-color:#8B4A2F">
+    <h2>Previsión de ingresos</h2>
+    <p>El restaurante tiene capacidad para 30 comensales. El modelo combina servicio de mediodía (carta, precio medio 28 €) y servicio de noche (menú degustación, 65 €). Los martes y miércoles solo hay servicio de mediodía; el resto de la semana, ambos servicios. Cierra los lunes.</p>
+
+    <h3>Año 1 — estimación conservadora</h3>
+    <table class="data-table">
+      <thead><tr><th>Servicio</th><th>Días/año</th><th>Comensales/día</th><th>Precio medio</th><th>Ingresos</th><th>PMC</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Mediodía (carta)</td>
+          <td class="num">280</td>
+          <td class="num">18</td>
+          <td class="num">28 €</td>
+          <td class="num">141.120 €</td>
+          <td class="num">2 días</td>
+        </tr>
+        <tr>
+          <td>Noche (menú degustación)</td>
+          <td class="num">200</td>
+          <td class="num">14</td>
+          <td class="num">65 €</td>
+          <td class="num">182.000 €</td>
+          <td class="num">1 día</td>
+        </tr>
+        <tr class="total">
+          <td>Total ingresos año 1</td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td class="num">323.120 €</td>
+          <td class="num">¿?</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="trap-alert">
+      <strong>Cálculo previo obligatorio:</strong> Calcula el <strong>PMC ponderado</strong> de PALADAR antes de introducirlo en la app. Ten en cuenta que casi todo el negocio se cobra en 1-2 días (tarjeta y efectivo) y reflexiona sobre qué implica esto para las NOF.
+    </div>
+
+    <div class="calc-box">
+      <div class="calc-label">Tu cálculo</div>
+      <div class="calc-formula">PMC = (141.120 × 2 + 182.000 × 1) / 323.120 = _____ días</div>
+      <div class="calc-hint">Redondea al entero. ¿Cómo afecta un PMC tan bajo a las NOF comparado con XPLORA?</div>
+    </div>
+
+    <div class="hint-block">
+      <button class="hint-toggle" onclick="toggleHint(this)">
+        <span class="arrow">›</span> Ver pista si estás bloqueado
+      </button>
+      <div class="hint-content">
+        <ul>
+          <li>Numerador: (141.120 × 2) + (182.000 × 1) = 282.240 + 182.000 = 464.240</li>
+          <li>Denominador: 323.120</li>
+          <li>Resultado: 464.240 / 323.120 ≈ <strong>1,4 días → redondea a 1 día</strong></li>
+          <li>Conclusión: la restauración cobra prácticamente al contado → PMC ≈ 0–2 días → NOF muy bajas o negativas si los proveedores dan plazo.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Tasas de crecimiento años 2–5</h3>
+    <table class="data-table">
+      <thead><tr><th>Año</th><th>Crecimiento ventas</th><th>Justificación</th></tr></thead>
+      <tbody>
+        <tr><td>Año 2</td><td class="num">+12%</td><td>Consolidación de clientela y boca a boca</td></tr>
+        <tr><td>Año 3</td><td class="num">+8%</td><td>Posible crítica en medios gastronómicos</td></tr>
+        <tr><td>Año 4</td><td class="num">+5%</td><td>Madurez; foco en rentabilidad, no volumen</td></tr>
+        <tr><td>Año 5</td><td class="num">+3%</td><td>Estabilización</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="case-section">
+    <h2>Estructura de costes</h2>
+
+    <h3>Aprovisionamientos (año 1)</h3>
+    <table class="data-table">
+      <thead><tr><th>Concepto</th><th>Importe año 1</th><th>% sobre ventas</th></tr></thead>
+      <tbody>
+        <tr><td>Materia prima (producto fresco, bodega)</td><td class="num">96.936 €</td><td class="num">30%</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:13px;color:var(--muted);margin-top:8px">PM Almacenamiento: <strong>5 días</strong> (producto fresco, rotación muy alta) &nbsp;|&nbsp; PM Pago proveedores: <strong>30 días</strong> (Mercabarna y distribuidores)</p>
+
+    <h3>Gastos de personal (año 1)</h3>
+    <table class="data-table">
+      <thead><tr><th>Puesto</th><th>Coste empresa/año</th></tr></thead>
+      <tbody>
+        <tr><td>Chef (Raúl) + sous-chef</td><td class="num">58.000 €</td></tr>
+        <tr><td>Sala (2 personas)</td><td class="num">38.000 €</td></tr>
+        <tr><td>Ayudante cocina / extra fin de semana</td><td class="num">16.000 €</td></tr>
+        <tr class="total"><td>Total personal año 1</td><td class="num">112.000 €</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Otros gastos operativos (año 1)</h3>
+    <table class="data-table">
+      <thead><tr><th>Concepto</th><th>Importe/año</th></tr></thead>
+      <tbody>
+        <tr><td>Alquiler local (Ruzafa)</td><td class="num">36.000 €</td></tr>
+        <tr><td>Suministros (electricidad, agua, gas)</td><td class="num">12.000 €</td></tr>
+        <tr><td>Seguros y gestoría</td><td class="num">5.000 €</td></tr>
+        <tr><td>Marketing y reservas online</td><td class="num">4.000 €</td></tr>
+        <tr class="total"><td>Total otros gastos año 1</td><td class="num">57.000 €</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="case-section">
+    <h2>Hipótesis fiscales y financieras</h2>
+    <table class="data-table">
+      <thead><tr><th>Parámetro</th><th>Valor</th></tr></thead>
+      <tbody>
+        <tr><td>Tipo impositivo (IS)</td><td class="num">25%</td></tr>
+        <tr><td>Coste deuda (préstamo bancario)</td><td class="num">5,5% anual</td></tr>
+        <tr><td>Beta sector restauración</td><td class="num">0,85</td></tr>
+        <tr><td>Rf, Rm</td><td class="num">3,2% y 8,6%</td></tr>
+        <tr><td>Tasa crecimiento perpetuo (g)</td><td class="num">1,5%</td></tr>
+        <tr><td>Dividendos años 1–3</td><td class="num">0 €</td></tr>
+        <tr><td>Dividendos año 4–5</td><td class="num">25% del beneficio neto</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="case-section highlight" style="--sector-color:#B07D2E">
+    <h2>Aspectos a analizar con atención</h2>
+
+    <div class="trap-alert">
+      <strong>Trampa 1 — Punto de equilibrio:</strong> Con unos costes fijos muy elevados (alquiler + personal de sala y cocina), el volumen mínimo para no perder dinero es alto. ¿A partir de qué nivel de ingresos PALADAR cubre todos sus costes fijos? ¿En el año 1 se supera ese umbral?
+    </div>
+
+    <div class="trap-alert">
+      <strong>Trampa 2 — NOF y FM:</strong> PALADAR cobra al contado pero paga a proveedores a 30 días. ¿Qué ocurre con las NOF? ¿Son positivas o negativas? ¿Es posible tener FM negativo y no tener problemas de liquidez? Razona usando la descomposición FM = NOF + PTN.
+    </div>
+
+    <div class="trap-alert">
+      <strong>Trampa 3 — Rentabilidad vs liquidez:</strong> La alta inversión inicial y la deuda generan intereses y amortizaciones que pesan sobre la cuenta de resultados. ¿Puede haber beneficio contable y flujo de caja negativo a la vez? Revisa la diferencia entre resultado neto y flujo de caja libre.
+    </div>
+  </div>
+
+  <div class="app-summary">
+    <h3>Resumen de datos para introducir en la app</h3>
+
+    <div class="app-section-label">Inversión inicial — Material</div>
+    <div class="app-row"><span class="field">Reforma integral del local</span><span class="value">55.000 € · 10 años · residual 0</span></div>
+    <div class="app-row"><span class="field">Cocina profesional</span><span class="value">38.000 € · 10 años · residual 5.000 €</span></div>
+    <div class="app-row"><span class="field">Mobiliario sala</span><span class="value">18.000 € · 10 años · residual 2.000 €</span></div>
+    <div class="app-row"><span class="field">Vajilla y menaje</span><span class="value">6.000 € · 5 años · residual 500 €</span></div>
+    <div class="app-row"><span class="field">Sistema TPV</span><span class="value">3.000 € · 4 años · residual 0</span></div>
+
+    <div class="app-section-label">Inversión inicial — Intangible</div>
+    <div class="app-row"><span class="field">Web y fotografía gastronómica</span><span class="value">4.000 € · 4 años · residual 0</span></div>
+    <div class="app-row"><span class="field">Licencias y permisos</span><span class="value">3.500 € · 5 años · residual 0</span></div>
+
+    <div class="app-section-label">Circulante inicial</div>
+    <div class="app-row"><span class="field">Existencias (bodega, despensa)</span><span class="value">4.500 €</span></div>
+    <div class="app-row"><span class="field">Tesorería inicial</span><span class="value">8.000 €</span></div>
+
+    <div class="app-section-label">Financiación</div>
+    <div class="app-row"><span class="field">Capital propio</span><span class="value">60.000 €</span></div>
+    <div class="app-row"><span class="field">Préstamo bancario</span><span class="value">80.000 € · 7 años · 5,5%</span></div>
+
+    <div class="app-section-label">Ingresos año 1</div>
+    <div class="app-row"><span class="field">Producto 1: Mediodía</span><span class="value">280 días × 18 comens. × 28 € = 141.120 €</span></div>
+    <div class="app-row"><span class="field">Producto 2: Noche degustación</span><span class="value">200 noches × 14 comens. × 65 € = 182.000 €</span></div>
+    <div class="app-row"><span class="field">Crecimiento años 2–5</span><span class="value">12% / 8% / 5% / 3%</span></div>
+
+    <div class="app-section-label">Períodos medios</div>
+    <div class="app-row"><span class="field">PM Cobro ponderado</span><span class="value calc">Calcula tú: (141.120×2 + 182.000×1) / 323.120</span></div>
+    <div class="app-row"><span class="field">PM Almacenamiento</span><span class="value">5 días</span></div>
+    <div class="app-row"><span class="field">PM Pago proveedores</span><span class="value">30 días</span></div>
+
+    <div class="app-section-label">Costes año 1</div>
+    <div class="app-row"><span class="field">Aprovisionamientos</span><span class="value">96.936 €</span></div>
+    <div class="app-row"><span class="field">Personal</span><span class="value">112.000 €</span></div>
+    <div class="app-row"><span class="field">Otros gastos</span><span class="value">57.000 €</span></div>
+
+    <div class="app-section-label">Hipótesis fiscales</div>
+    <div class="app-row"><span class="field">Tipo impositivo</span><span class="value">25%</span></div>
+    <div class="app-row"><span class="field">Beta / Rf / Rm</span><span class="value">0,85 / 3,2% / 8,6%</span></div>
+    <div class="app-row"><span class="field">g perpetuo</span><span class="value">1,5%</span></div>
+  </div>
+
+  <div class="questions-block" style="--sector-color:#8B4A2F">
+    <h3>Preguntas de análisis e interpretación</h3>
+    <div class="question-item">
+      <span class="q-num">1</span>
+      <div class="q-text">Calcula el PMC ponderado de PALADAR. ¿Por qué el cobro al contado cambia completamente el perfil de NOF respecto a XPLORA?<em>Sección: Fondo de Maniobra</em></div>
+    </div>
+    <div class="question-item">
+      <span class="q-num">2</span>
+      <div class="q-text">Identifica el punto de equilibrio (umbral de rentabilidad) del año 1. ¿Se supera? ¿Cuántos servicios de noche hacen falta para cubrir todos los costes fijos?<em>Sección: Cuenta de Resultados</em></div>
+    </div>
+    <div class="question-item">
+      <span class="q-num">3</span>
+      <div class="q-text">¿El FM es positivo o negativo en el año 1? ¿Es preocupante en este modelo de negocio? Descompón FM = NOF + PTN y explica cada componente.<em>Sección: Fondo de Maniobra</em></div>
+    </div>
+    <div class="question-item">
+      <span class="q-num">4</span>
+      <div class="q-text">La deuda de 80.000 € genera intereses y cuota de amortización. ¿Cómo afecta eso al flujo de caja libre frente al beneficio contable? ¿En qué año la empresa genera caja positiva?<em>Sección: Presupuesto de Tesorería</em></div>
+    </div>
+    <div class="question-item">
+      <span class="q-num">5</span>
+      <div class="q-text">Con la beta de 0,85: ¿qué Ke resulta del CAPM? ¿Es razonable para un restaurante de autor? ¿Qué beta aplicarías tú y por qué?<em>Sección: Valoración y WACC</em></div>
+    </div>
+    <div class="question-item">
+      <span class="q-num">6</span>
+      <div class="q-text">Si Raúl necesita convencer al banco para el préstamo de 80.000 €, ¿qué tres argumentos financieros usarías a favor y qué dos riesgos reconocerías honestamente?<em>Reflexión final</em></div>
+    </div>
+  </div>
+
+</div>
+</div><!-- /view-paladar -->
+
+
+<!-- ===== VISTA CASO SERRANÍA SLOW ===== -->
+<div class="view" id="view-serranía">
+<div class="case-view">
+
+  <div class="breadcrumb">
+    <a onclick="showIndex()">Casos prácticos</a>
+    <span>›</span>
+    <span>SERRANÍA SLOW</span>
+  </div>
+
+  <div class="case-header">
+    <span class="case-sector-tag" style="--sector-color:#7A5C2E">Turismo rural · Caso 03 · Cuenca</span>
+    <h1>SERRANÍA SLOW</h1>
+    <p class="lead">Una casa rural en plena Serranía de Cuenca con talleres de cerámica, rutas y huerto ecológico. El negocio duerme cuatro meses al año. El plan financiero tiene que estar despierto los doce.</p>
+    <div class="case-pills">
+      <span class="case-pill">Horizonte 5 años</span>
+      <span class="case-pill">Dificultad media-alta</span>
+      <span class="case-pill">Estacionalidad extrema</span>
+      <span class="case-pill">FM como colchón</span>
+    </div>
+  </div>
+
+  <div class="case-section">
+    <h2>El negocio</h2>
+    <p>Elena y Pedro Montoya rehabilitan una antigua masía familiar en Beteta (Serranía de Cuenca) y la convierten en <strong>SERRANÍA SLOW</strong>: alojamiento rural de 8 habitaciones con desayuno incluido, talleres de cerámica y cestería, rutas guiadas por el Hoz del Júcar y huerto ecológico propio con cenas de temporada.</p>
+    <p>El negocio tiene una estacionalidad muy marcada: prácticamente toda la demanda se concentra en Semana Santa, puentes de mayo, verano (julio-agosto) y el puente de diciembre. Los meses de enero, febrero, octubre y noviembre son casi inactivos. Esto genera un problema financiero clásico: los costes fijos (hipoteca, suministros, personal mínimo) son mensuales, pero los ingresos llegan en ráfagas.</p>
+
+    <div class="flow-diagram">
+      <div class="flow-node accent" style="--sector-color:#7A5C2E"><strong>Inversión</strong>Masía + reform.<br>+ equipamiento</div>
+      <div class="flow-arrow">›</div>
+      <div class="flow-node"><strong>T. Alta</strong>Abr–Sep +<br>puentes</div>
+      <div class="flow-arrow">›</div>
+      <div class="flow-node"><strong>T. Baja</strong>Ene–Feb +<br>Oct–Nov</div>
+      <div class="flow-arrow">›</div>
+      <div class="flow-node"><strong>FM</strong>Colchón para<br>temporada baja</div>
+    </div>
+  </div>
+
+  <div class="case-section highlight" style="--sector-color:#7A5C2E">
+    <h2>Plan de inversión</h2>
+
+    <h3>Activo material</h3>
+    <table class="data-table">
+      <thead><tr><th>Elemento</th><th>Valor</th><th>Vida útil</th><th>Valor residual</th></tr></thead>
+      <tbody>
+        <tr><td>Masía (construcción rehabilitada)</td><td class="num">180.000 €</td><td class="num">25 años</td><td class="num">60.000 €</td></tr>
+        <tr><td>Terrenos anejos (no amortizable)</td><td class="num">30.000 €</td><td class="num">—</td><td class="num">30.000 €</td></tr>
+        <tr><td>Mobiliario y decoración rústica (8 hab.)</td><td class="num">22.000 €</td><td class="num">10 años</td><td class="num">2.000 €</td></tr>
+        <tr><td>Equipos taller cerámica y cestería</td><td class="num">8.000 €</td><td class="num">10 años</td><td class="num">500 €</td></tr>
+        <tr><td>Vehículo todoterreno (rutas)</td><td class="num">18.000 €</td><td class="num">6 años</td><td class="num">4.000 €</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Activo intangible</h3>
+    <table class="data-table">
+      <thead><tr><th>Elemento</th><th>Valor</th><th>Vida útil</th><th>Valor residual</th></tr></thead>
+      <tbody>
+        <tr><td>Web, booking engine y redes sociales</td><td class="num">5.500 €</td><td class="num">4 años</td><td class="num">0 €</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Necesidades de circulante</h3>
+    <table class="data-table">
+      <thead><tr><th>Concepto</th><th>Importe</th></tr></thead>
+      <tbody>
+        <tr><td>Existencias iniciales (huerto, talleres, lencería)</td><td class="num">5.000 €</td></tr>
+        <tr><td>Tesorería inicial (colchón temporada baja)</td><td class="num">12.000 €</td></tr>
+        <tr class="total"><td>Total inversión</td><td class="num">280.500 €</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="case-section">
+    <h2>Plan de financiación</h2>
+    <table class="data-table">
+      <thead><tr><th>Fuente</th><th>Importe</th><th>Condiciones</th></tr></thead>
+      <tbody>
+        <tr><td>Capital propio (Elena y Pedro + herencia familiar)</td><td class="num">100.500 €</td><td>Terrenos y masía aportados en parte como capital</td></tr>
+        <tr><td>Préstamo hipotecario</td><td class="num">180.000 €</td><td>20 años, 4% anual, cuota constante</td></tr>
+        <tr class="total"><td>Total financiación</td><td class="num">280.500 €</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:13px;color:var(--muted);margin-top:10px">⚠️ Nota didáctica: en la app introduce el préstamo con plazo 20 años. Observa cómo la cuota anual de amortización del préstamo se distribuye entre intereses y principal a lo largo del tiempo.</p>
+  </div>
+
+  <div class="case-section highlight" style="--sector-color:#7A5C2E">
+    <h2>Previsión de ingresos</h2>
+    <p>SERRANÍA SLOW tiene tres líneas de ingreso con estacionalidades distintas. Para el año 1 se estiman las siguientes cifras anuales consolidadas:</p>
+
+    <table class="data-table">
+      <thead><tr><th>Línea</th><th>Ingresos año 1</th><th>Canal</th><th>PMC</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Alojamiento y desayuno (8 hab.)</td>
+          <td class="num">84.000 €</td>
+          <td>Booking, web propia</td>
+          <td class="num">3 días</td>
+        </tr>
+        <tr>
+          <td>Talleres y actividades</td>
+          <td class="num">18.000 €</td>
+          <td>Reserva directa</td>
+          <td class="num">1 día</td>
+        </tr>
+        <tr>
+          <td>Cenas y gastronomía</td>
+          <td class="num">12.000 €</td>
+          <td>Al contado en el momento</td>
+          <td class="num">0 días</td>
+        </tr>
+        <tr class="total">
+          <td>Total ingresos año 1</td>
+          <td class="num">114.000 €</td>
+          <td></td>
+          <td class="num">¿?</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="trap-alert">
+      <strong>Cálculo previo obligatorio:</strong> Calcula el <strong>PMC ponderado</strong> de SERRANÍA SLOW antes de introducirlo en la app. ¿Tiene sentido que el PMC sea tan bajo para un alojamiento rural? Reflexiona sobre cómo funcionan los pagos en plataformas como Booking.com.
+    </div>
+
+    <div class="calc-box">
+      <div class="calc-label">Tu cálculo</div>
+      <div class="calc-formula">PMC = (84.000 × 3 + 18.000 × 1 + 12.000 × 0) / 114.000 = _____ días</div>
+      <div class="calc-hint">Las plataformas de reservas pagan en 1–3 días tras el check-out. El cliente paga con semanas de antelación, pero tú cobras cuando ya se marchó.</div>
+    </div>
+
+    <div class="hint-block">
+      <button class="hint-toggle" onclick="toggleHint(this)">
+        <span class="arrow">›</span> Ver pista si estás bloqueado
+      </button>
+      <div class="hint-content">
+        <ul>
+          <li>Numerador: (84.000 × 3) + (18.000 × 1) + (12.000 × 0) = 252.000 + 18.000 + 0 = 270.000</li>
+          <li>Denominador: 114.000</li>
+          <li>Resultado: 270.000 / 114.000 ≈ <strong>2,4 días → redondea a 2 días</strong></li>
+          <li>La clave no es el PMC en sí (bajo): la clave es la <strong>estacionalidad</strong>. Los ingresos llegan en verano pero la hipoteca se paga en enero. El FM debe ser el colchón.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Tasas de crecimiento años 2–5</h3>
+    <table class="data-table">
+      <thead><tr><th>Año</th><th>Crecimiento</th><th>Justificación</th></tr></thead>
+      <tbody>
+        <tr><td>Año 2</td><td class="num">+18%</td><td>Boca a boca + primeras reseñas en TripAdvisor y Google</td></tr>
+        <tr><td>Año 3</td><td class="num">+12%</td><td>Consolidación; posible aparición en prensa especializada</td></tr>
+        <tr><td>Año 4</td><td class="num">+7%</td><td>Madurez del producto</td></tr>
+        <tr><td>Año 5</td><td class="num">+4%</td><td>Estabilización</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="case-section">
+    <h2>Estructura de costes</h2>
+
+    <h3>Aprovisionamientos (año 1)</h3>
+    <table class="data-table">
+      <thead><tr><th>Concepto</th><th>Importe año 1</th></tr></thead>
+      <tbody>
+        <tr><td>Alimentación desayunos y cenas (producto local)</td><td class="num">14.000 €</td></tr>
+        <tr><td>Materiales talleres (arcilla, mimbre, tintes)</td><td class="num">4.000 €</td></tr>
+        <tr class="total"><td>Total aprovisionamientos</td><td class="num">18.000 €</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:13px;color:var(--muted);margin-top:8px">PM Almacenamiento: <strong>15 días</strong> &nbsp;|&nbsp; PM Pago proveedores: <strong>20 días</strong> (productores locales, pago rápido para mantener relación)</p>
+
+    <h3>Gastos de personal (año 1)</h3>
+    <table class="data-table">
+      <thead><tr><th>Puesto</th><th>Coste empresa/año</th></tr></thead>
+      <tbody>
+        <tr><td>Elena (dirección y atención al cliente)</td><td class="num">20.000 €</td></tr>
+        <tr><td>Pedro (guía, mantenimiento y taller)</td><td class="num">20.000 €</td></tr>
+        <tr><td>Personal limpieza (temporal T. Alta)</td><td class="num">8.000 €</td></tr>
+        <tr class="total"><td>Total personal año 1</td><td class="num">48.000 €</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Otros gastos operativos (año 1)</h3>
+    <table class="data-table">
+      <thead><tr><th>Concepto</th><th>Importe/año</th></tr></thead>
+      <tbody>
+        <tr><td>Suministros (electricidad, agua, calefacción)</td><td class="num">9.600 €</td></tr>
+        <tr><td>Seguros (hogar, RC, vehículo)</td><td class="num">4.200 €</td></tr>
+        <tr><td>Comisiones Booking.com y portales (≈15%)</td><td class="num">12.600 €</td></tr>
+        <tr><td>Marketing y web</td><td class="num">2.400 €</td></tr>
+        <tr class="total"><td>Total otros gastos año 1</td><td class="num">28.800 €</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="case-section">
+    <h2>Hipótesis fiscales y financieras</h2>
+    <table class="data-table">
+      <thead><tr><th>Parámetro</th><th>Valor</th></tr></thead>
+      <tbody>
+        <tr><td>Tipo impositivo (IS)</td><td class="num">25%</td></tr>
+        <tr><td>Coste deuda (hipoteca)</td><td class="num">4% anual</td></tr>
+        <tr><td>Beta sector turismo rural</td><td class="num">1,10</td></tr>
+        <tr><td>Rf, Rm</td><td class="num">3,2% y 8,6%</td></tr>
+        <tr><td>Tasa g perpetuo</td><td class="num">2%</td></tr>
+        <tr><td>Dividendos</td><td class="num">0% durante los 5 años (reinversión total)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="case-section highlight" style="--sector-color:#B07D2E">
+    <h2>Aspectos a analizar con atención</h2>
+
+    <div class="trap-alert">
+      <strong>Trampa 1 — Estacionalidad en la tesorería:</strong> El plan de tesorería anual puede parecer positivo, pero ¿qué ocurre en los meses de enero y febrero? La hipoteca y los suministros no esperan. ¿Tiene el negocio tesorería suficiente para sobrevivir la temporada baja? ¿Para qué sirve la tesorería inicial de 12.000 €?
+    </div>
+
+    <div class="trap-alert">
+      <strong>Trampa 2 — Fondo de maniobra con activo fijo muy alto:</strong> La masía y los terrenos representan más del 70% de la inversión. ¿Cómo afecta esto al Fondo de Maniobra? ¿Qué ocurre si el FM es negativo en un negocio con una hipoteca a 20 años?
+    </div>
+
+    <div class="trap-alert">
+      <strong>Trampa 3 — Amortización de larga duración:</strong> La construcción se amortiza en 25 años. ¿Qué impacto tiene eso en el resultado contable frente al flujo de caja? ¿Es conveniente amortizar más rápido si el negocio tiene beneficios para reducir la carga fiscal?
+    </div>
+  </div>
+
+  <div class="app-summary">
+    <h3>Resumen de datos para introducir en la app</h3>
+
+    <div class="app-section-label">Inversión inicial — Material</div>
+    <div class="app-row"><span class="field">Masía (construcción)</span><span class="value">180.000 € · 25 años · residual 60.000 €</span></div>
+    <div class="app-row"><span class="field">Terrenos (no amortiza)</span><span class="value">30.000 € · vida útil 0 · residual 30.000 €</span></div>
+    <div class="app-row"><span class="field">Mobiliario y decoración</span><span class="value">22.000 € · 10 años · residual 2.000 €</span></div>
+    <div class="app-row"><span class="field">Equipos taller cerámica</span><span class="value">8.000 € · 10 años · residual 500 €</span></div>
+    <div class="app-row"><span class="field">Vehículo todoterreno</span><span class="value">18.000 € · 6 años · residual 4.000 €</span></div>
+
+    <div class="app-section-label">Inversión inicial — Intangible</div>
+    <div class="app-row"><span class="field">Web y booking engine</span><span class="value">5.500 € · 4 años · residual 0</span></div>
+
+    <div class="app-section-label">Circulante inicial</div>
+    <div class="app-row"><span class="field">Existencias</span><span class="value">5.000 €</span></div>
+    <div class="app-row"><span class="field">Tesorería inicial</span><span class="value">12.000 €</span></div>
+
+    <div class="app-section-label">Financiación</div>
+    <div class="app-row"><span class="field">Capital propio</span><span class="value">100.500 €</span></div>
+    <div class="app-row"><span class="field">Préstamo hipotecario</span><span class="value">180.000 € · 20 años · 4%</span></div>
+
+    <div class="app-section-label">Ingresos año 1</div>
+    <div class="app-row"><span class="field">Alojamiento y desayuno</span><span class="value">84.000 €</span></div>
+    <div class="app-row"><span class="field">Talleres y actividades</span><span class="value">18.000 €</span></div>
+    <div class="app-row"><span class="field">Cenas y gastronomía</span><span class="value">12.000 €</span></div>
+    <div class="app-row"><span class="field">Crecimiento años 2–5</span><span class="value">18% / 12% / 7% / 4%</span></div>
+
+    <div class="app-section-label">Períodos medios</div>
+    <div class="app-row"><span class="field">PM Cobro ponderado</span><span class="value calc">Calcula tú: (84.000×3 + 18.000×1 + 12.000×0) / 114.000</span></div>
+    <div class="app-row"><span class="field">PM Almacenamiento</span><span class="value">15 días</span></div>
+    <div class="app-row"><span class="field">PM Pago proveedores</span><span class="value">20 días</span></div>
+
+    <div class="app-section-label">Costes año 1</div>
+    <div class="app-row"><span class="field">Aprovisionamientos</span><span class="value">18.000 €</span></div>
+    <div class="app-row"><span class="field">Personal</span><span class="value">48.000 €</span></div>
+    <div class="app-row"><span class="field">Otros gastos</span><span class="value">28.800 €</span></div>
+  </div>
+
+  <div class="questions-block" style="--sector-color:#7A5C2E">
+    <h3>Preguntas de análisis e interpretación</h3>
+    <div class="question-item">
+      <span class="q-num">1</span>
+      <div class="q-text">¿Por qué la estacionalidad es el principal riesgo financiero de SERRANÍA SLOW? ¿Cómo se refleja en el presupuesto de tesorería trimestral?<em>Sección: Presupuesto de Tesorería</em></div>
+    </div>
+    <div class="question-item">
+      <span class="q-num">2</span>
+      <div class="q-text">Con un activo fijo tan elevado (masía + terrenos), ¿cuál es el FM del negocio? ¿Tiene sentido tener FM positivo en este modelo? ¿Qué riesgo implicaría un FM negativo aquí?<em>Sección: Fondo de Maniobra</em></div>
+    </div>
+    <div class="question-item">
+      <span class="q-num">3</span>
+      <div class="q-text">La amortización de la masía dura 25 años. ¿Qué diferencia hay entre el resultado contable y el flujo de caja libre en los primeros años? ¿En qué año SERRANÍA genera caja positiva?<em>Sección: Cuenta de Resultados y Tesorería</em></div>
+    </div>
+    <div class="question-item">
+      <span class="q-num">4</span>
+      <div class="q-text">Elena y Pedro deciden no repartir dividendos durante 5 años. ¿Qué impacto tiene eso sobre el balance y la autofinanciación del negocio?<em>Sección: Balance</em></div>
+    </div>
+    <div class="question-item">
+      <span class="q-num">5</span>
+      <div class="q-text">¿Crea valor el proyecto según el EVA? ¿A partir de qué año el ROIC supera al WACC?<em>Sección: Valoración y WACC</em></div>
+    </div>
+    <div class="question-item">
+      <span class="q-num">6</span>
+      <div class="q-text">Propón dos medidas concretas para reducir el riesgo de liquidez en temporada baja: una relacionada con la gestión del circulante y otra con la estructura de financiación.<em>Reflexión final</em></div>
+    </div>
+  </div>
+
+</div>
+</div><!-- /view-serranía -->
+
+
+<!-- ===== VISTA CASO MÁLAGA CRUISE HUB ===== -->
+<div class="view" id="view-crucero">
+<div class="case-view">
+
+  <div class="breadcrumb">
+    <a onclick="showIndex()">Casos prácticos</a>
+    <span>›</span>
+    <span>MÁLAGA CRUISE HUB</span>
+  </div>
+
+  <div class="case-header">
+    <span class="case-sector-tag" style="--sector-color:#2C5F7A">Turismo receptivo B2B · Caso 04 · Málaga</span>
+    <h1>MÁLAGA CRUISE HUB</h1>
+    <p class="lead">Málaga recibe más de un millón de cruceristas al año. Esta agencia les vende excursiones. El problema: las navieras pagan a 60 días. El dinero de los pasajeros ya está gastado antes de llegar.</p>
+    <div class="case-pills">
+      <span class="case-pill">Horizonte 5 años</span>
+      <span class="case-pill">Dificultad alta</span>
+      <span class="case-pill">Modelo B2B</span>
+      <span class="case-pill">NOF muy elevadas</span>
+    </div>
+  </div>
+
+  <div class="case-section">
+    <h2>El negocio</h2>
+    <p>Carmen Ruiz y Alejandro Vega fundan <strong>MÁLAGA CRUISE HUB S.L.</strong> en el Puerto de Málaga. La empresa organiza excursiones para cruceristas: tours por el centro histórico, visitas a la Alcazabilla, excursiones a Ronda y Antequera, transfers al aeropuerto y experiencias gastronómicas.</p>
+    <p>El modelo de negocio es B2B: la empresa no vende directamente a los pasajeros sino a las navieras (MSC, Costa, Royal Caribbean), que incluyen las excursiones en sus paquetes y pagan a la agencia en bloque. El PMC con navieras es de 45–60 días. Además, la agencia adelanta los pagos a guías, autocares y restaurantes antes incluso de que el crucero llegue al puerto.</p>
+    <p>Este modelo genera unas <strong>Necesidades Operativas de Fondos (NOF) muy elevadas</strong>: la empresa financia semanas de operaciones antes de cobrar. Es el caso opuesto a la restauración y al modelo de cobro anticipado.</p>
+
+    <div class="flow-diagram">
+      <div class="flow-node accent" style="--sector-color:#2C5F7A"><strong>Navieras</strong>Contratos<br>B2B</div>
+      <div class="flow-arrow">›</div>
+      <div class="flow-node"><strong>Anticipos</strong>Guías, buses,<br>restaurantes</div>
+      <div class="flow-arrow">›</div>
+      <div class="flow-node"><strong>Servicio</strong>Excursión<br>al crucerista</div>
+      <div class="flow-arrow">›</div>
+      <div class="flow-node"><strong>Cobro</strong>45–60 días<br>tras servicio</div>
+    </div>
+  </div>
+
+  <div class="case-section highlight" style="--sector-color:#2C5F7A">
+    <h2>Plan de inversión</h2>
+
+    <h3>Activo material</h3>
+    <table class="data-table">
+      <thead><tr><th>Elemento</th><th>Valor</th><th>Vida útil</th><th>Valor residual</th></tr></thead>
+      <tbody>
+        <tr><td>Oficina en el Puerto de Málaga (acondicionamiento)</td><td class="num">15.000 €</td><td class="num">10 años</td><td class="num">0 €</td></tr>
+        <tr><td>Vehículo de coordinación</td><td class="num">22.000 €</td><td class="num">6 años</td><td class="num">4.000 €</td></tr>
+        <tr><td>Equipos informáticos y comunicaciones</td><td class="num">8.000 €</td><td class="num">4 años</td><td class="num">0 €</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Activo intangible</h3>
+    <table class="data-table">
+      <thead><tr><th>Elemento</th><th>Valor</th><th>Vida útil</th><th>Valor residual</th></tr></thead>
+      <tbody>
+        <tr><td>Software gestión de excursiones (CRM navieras)</td><td class="num">12.000 €</td><td class="num">5 años</td><td class="num">0 €</td></tr>
+        <tr><td>Acreditaciones y licencias puerto</td><td class="num">6.000 €</td><td class="num">5 años</td><td class="num">0 €</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Necesidades de circulante (¡especialmente importantes aquí!)</h3>
+    <table class="data-table">
+      <thead><tr><th>Concepto</th><th>Importe</th></tr></thead>
+      <tbody>
+        <tr><td>Existencias iniciales (material turístico, merchandising)</td><td class="num">2.000 €</td></tr>
+        <tr><td>Tesorería inicial (financiar anticipos a proveedores)</td><td class="num">30.000 €</td></tr>
+        <tr class="total"><td>Total inversión</td><td class="num">95.000 €</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:13px;color:var(--muted);margin-top:8px">Nota: la tesorería inicial es alta porque la empresa necesita pagar a proveedores antes de cobrar a las navieras. Es la financiación del ciclo operativo.</p>
+  </div>
+
+  <div class="case-section">
+    <h2>Plan de financiación</h2>
+    <table class="data-table">
+      <thead><tr><th>Fuente</th><th>Importe</th><th>Condiciones</th></tr></thead>
+      <tbody>
+        <tr><td>Capital propio (Carmen y Alejandro a partes iguales)</td><td class="num">45.000 €</td><td>—</td></tr>
+        <tr><td>Línea de crédito bancario (póliza)</td><td class="num">50.000 €</td><td>6% anual, renovable anualmente</td></tr>
+        <tr class="total"><td>Total financiación</td><td class="num">95.000 €</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:13px;color:var(--muted);margin-top:8px">En la app introduce el crédito como préstamo a 1 año (renovable). Observa el efecto en la PTN (Posición de Tesorería Neta) y en la lectura del FM.</p>
+  </div>
+
+  <div class="case-section highlight" style="--sector-color:#2C5F7A">
+    <h2>Previsión de ingresos</h2>
+
+    <table class="data-table">
+      <thead><tr><th>Línea</th><th>Ingresos año 1</th><th>Cliente</th><th>PMC</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Excursiones contratadas por navieras (B2B)</td>
+          <td class="num">280.000 €</td>
+          <td>MSC, Costa, Royal Caribbean</td>
+          <td class="num">55 días</td>
+        </tr>
+        <tr>
+          <td>Excursiones venta directa en muelle (B2C)</td>
+          <td class="num">40.000 €</td>
+          <td>Cruceristas individuales</td>
+          <td class="num">1 día</td>
+        </tr>
+        <tr class="total">
+          <td>Total ingresos año 1</td>
+          <td class="num">320.000 €</td>
+          <td></td>
+          <td class="num">¿?</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="trap-alert">
+      <strong>Cálculo previo obligatorio:</strong> Calcula el <strong>PMC ponderado</strong>. El contraste entre B2B (55 días) y B2C (1 día) es el núcleo didáctico de este caso. ¿Qué ocurre con las NOF cuando el 87% de los ingresos tarda 55 días en cobrarse?
+    </div>
+
+    <div class="calc-box">
+      <div class="calc-label">Tu cálculo</div>
+      <div class="calc-formula">PMC = (280.000 × 55 + 40.000 × 1) / 320.000 = _____ días</div>
+      <div class="calc-hint">Compara el resultado con el PMC de XPLORA (17 días) y PALADAR (1 día). ¿Qué implica para el FM y la liquidez?</div>
+    </div>
+
+    <div class="hint-block">
+      <button class="hint-toggle" onclick="toggleHint(this)">
+        <span class="arrow">›</span> Ver pista si estás bloqueado
+      </button>
+      <div class="hint-content">
+        <ul>
+          <li>Numerador: (280.000 × 55) + (40.000 × 1) = 15.400.000 + 40.000 = 15.440.000</li>
+          <li>Denominador: 320.000</li>
+          <li>Resultado: 15.440.000 / 320.000 ≈ <strong>48 días</strong></li>
+          <li>Con un PMC de 48 días y un PMP de solo 15 días con proveedores, el CTT será positivo y las NOF muy elevadas. Este negocio necesita mucho capital para financiar su ciclo operativo.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Tasas de crecimiento años 2–5</h3>
+    <table class="data-table">
+      <thead><tr><th>Año</th><th>Crecimiento</th><th>Justificación</th></tr></thead>
+      <tbody>
+        <tr><td>Año 2</td><td class="num">+30%</td><td>Nuevos contratos con 2 navieras adicionales</td></tr>
+        <tr><td>Año 3</td><td class="num">+20%</td><td>Expansión a Gibraltar y Almería</td></tr>
+        <tr><td>Año 4</td><td class="num">+15%</td><td>Consolidación de contratos</td></tr>
+        <tr><td>Año 5</td><td class="num">+10%</td><td>Madurez del modelo</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="case-section">
+    <h2>Estructura de costes</h2>
+
+    <h3>Aprovisionamientos (año 1)</h3>
+    <table class="data-table">
+      <thead><tr><th>Concepto</th><th>Importe año 1</th></tr></thead>
+      <tbody>
+        <tr><td>Subcontratación guías, autocares, restaurantes</td><td class="num">192.000 €</td></tr>
+        <tr><td>Material turístico y entradas monumentos</td><td class="num">8.000 €</td></tr>
+        <tr class="total"><td>Total aprovisionamientos</td><td class="num">200.000 €</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:13px;color:var(--muted);margin-top:8px">PM Almacenamiento: <strong>3 días</strong> &nbsp;|&nbsp; PM Pago proveedores: <strong>15 días</strong> (guías y autocares cobran rápido)</p>
+
+    <h3>Gastos de personal (año 1)</h3>
+    <table class="data-table">
+      <thead><tr><th>Puesto</th><th>Coste empresa/año</th></tr></thead>
+      <tbody>
+        <tr><td>Carmen (directora comercial)</td><td class="num">32.000 €</td></tr>
+        <tr><td>Alejandro (coordinador operaciones)</td><td class="num">30.000 €</td></tr>
+        <tr><td>Agente en muelle (venta directa)</td><td class="num">22.000 €</td></tr>
+        <tr class="total"><td>Total personal año 1</td><td class="num">84.000 €</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Otros gastos operativos (año 1)</h3>
+    <table class="data-table">
+      <thead><tr><th>Concepto</th><th>Importe/año</th></tr></thead>
+      <tbody>
+        <tr><td>Alquiler oficina en el Puerto</td><td class="num">12.000 €</td></tr>
+        <tr><td>Seguros y licencias</td><td class="num">5.000 €</td></tr>
+        <tr><td>Telecomunicaciones y software</td><td class="num">4.800 €</td></tr>
+        <tr><td>Viajes y relaciones navieras</td><td class="num">6.000 €</td></tr>
+        <tr class="total"><td>Total otros gastos año 1</td><td class="num">27.800 €</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="case-section">
+    <h2>Hipótesis fiscales y financieras</h2>
+    <table class="data-table">
+      <thead><tr><th>Parámetro</th><th>Valor</th></tr></thead>
+      <tbody>
+        <tr><td>Tipo impositivo (IS)</td><td class="num">25%</td></tr>
+        <tr><td>Coste línea de crédito</td><td class="num">6% anual</td></tr>
+        <tr><td>Beta agencias receptivas</td><td class="num">1,30</td></tr>
+        <tr><td>Rf, Rm</td><td class="num">3,2% y 8,6%</td></tr>
+        <tr><td>Tasa g perpetuo</td><td class="num">2,5%</td></tr>
+        <tr><td>Dividendos</td><td class="num">0% años 1–3; 20% años 4–5</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="case-section highlight" style="--sector-color:#B07D2E">
+    <h2>Aspectos a analizar con atención</h2>
+
+    <div class="trap-alert">
+      <strong>Trampa 1 — NOF vs B2C:</strong> XPLORA Cuenca también tiene dos canales, pero su PMC ponderado es de 17 días. MÁLAGA CRUISE HUB tiene un PMC de 48 días. Con un PMP de solo 15 días, ¿qué CTT resulta? ¿Y qué NOF en euros? ¿Qué fuente de financiación cubre esa brecha?
+    </div>
+
+    <div class="trap-alert">
+      <strong>Trampa 2 — Crecimiento y NOF:</strong> En el año 2 las ventas crecen un 30%. ¿Qué ocurre con las NOF? El crecimiento rápido en un negocio con NOF positivas puede generar una crisis de liquidez aunque el negocio sea rentable. ¿Cuánto capital adicional necesita el año 2?
+    </div>
+
+    <div class="trap-alert">
+      <strong>Trampa 3 — Línea de crédito vs préstamo:</strong> La empresa financia sus NOF con una línea de crédito a corto plazo (1 año). ¿Qué riesgo supone esto si el banco no renueva la línea? ¿Sería más prudente financiar parte de las NOF con capital propio o deuda a largo plazo?
+    </div>
+  </div>
+
+  <div class="app-summary">
+    <h3>Resumen de datos para introducir en la app</h3>
+
+    <div class="app-section-label">Inversión inicial — Material</div>
+    <div class="app-row"><span class="field">Oficina Puerto Málaga</span><span class="value">15.000 € · 10 años · residual 0</span></div>
+    <div class="app-row"><span class="field">Vehículo coordinación</span><span class="value">22.000 € · 6 años · residual 4.000 €</span></div>
+    <div class="app-row"><span class="field">Equipos informáticos</span><span class="value">8.000 € · 4 años · residual 0</span></div>
+
+    <div class="app-section-label">Inversión inicial — Intangible</div>
+    <div class="app-row"><span class="field">Software CRM navieras</span><span class="value">12.000 € · 5 años · residual 0</span></div>
+    <div class="app-row"><span class="field">Acreditaciones puerto</span><span class="value">6.000 € · 5 años · residual 0</span></div>
+
+    <div class="app-section-label">Circulante inicial</div>
+    <div class="app-row"><span class="field">Existencias</span><span class="value">2.000 €</span></div>
+    <div class="app-row"><span class="field">Tesorería inicial</span><span class="value">30.000 €</span></div>
+
+    <div class="app-section-label">Financiación</div>
+    <div class="app-row"><span class="field">Capital propio</span><span class="value">45.000 €</span></div>
+    <div class="app-row"><span class="field">Línea de crédito (introduce como préstamo 1 año)</span><span class="value">50.000 € · 1 año · 6%</span></div>
+
+    <div class="app-section-label">Ingresos año 1</div>
+    <div class="app-row"><span class="field">Excursiones B2B navieras</span><span class="value">280.000 €</span></div>
+    <div class="app-row"><span class="field">Excursiones B2C muelle</span><span class="value">40.000 €</span></div>
+    <div class="app-row"><span class="field">Crecimiento años 2–5</span><span class="value">30% / 20% / 15% / 10%</span></div>
+
+    <div class="app-section-label">Períodos medios</div>
+    <div class="app-row"><span class="field">PM Cobro ponderado</span><span class="value calc">Calcula tú: (280.000×55 + 40.000×1) / 320.000</span></div>
+    <div class="app-row"><span class="field">PM Almacenamiento</span><span class="value">3 días</span></div>
+    <div class="app-row"><span class="field">PM Pago proveedores</span><span class="value">15 días</span></div>
+
+    <div class="app-section-label">Costes año 1</div>
+    <div class="app-row"><span class="field">Aprovisionamientos</span><span class="value">200.000 €</span></div>
+    <div class="app-row"><span class="field">Personal</span><span class="value">84.000 €</span></div>
+    <div class="app-row"><span class="field">Otros gastos</span><span class="value">27.800 €</span></div>
+  </div>
+
+  <div class="questions-block" style="--sector-color:#2C5F7A">
+    <h3>Preguntas de análisis e interpretación</h3>
+    <div class="question-item">
+      <span class="q-num">1</span>
+      <div class="q-text">Calcula el PMC ponderado. ¿Por qué el modelo B2B genera NOF tan superiores al B2C? ¿Qué implica para el plan financiero?<em>Sección: Ciclo de Caja y Fondo de Maniobra</em></div>
+    </div>
+    <div class="question-item">
+      <span class="q-num">2</span>
+      <div class="q-text">Con las NOF del año 1, ¿cuánta financiación externa necesita la empresa solo para financiar su operativa? ¿Es la línea de crédito de 50.000 € suficiente?<em>Sección: Fondo de Maniobra</em></div>
+    </div>
+    <div class="question-item">
+      <span class="q-num">3</span>
+      <div class="q-text">En el año 2 las ventas crecen un 30%. ¿Cómo evolucionan las NOF? ¿Puede el crecimiento generar una crisis de liquidez en un negocio rentable?<em>Sección: Ciclo de Caja</em></div>
+    </div>
+    <div class="question-item">
+      <span class="q-num">4</span>
+      <div class="q-text">Compara el CTT de MÁLAGA CRUISE HUB con el de XPLORA Cuenca (caso 01). ¿Qué decisiones de gestión del circulante podría tomar Carmen para reducir el CTT?<em>Sección: Ciclo de Caja</em></div>
+    </div>
+    <div class="question-item">
+      <span class="q-num">5</span>
+      <div class="q-text">La línea de crédito es a un año. ¿Qué riesgo supone eso? ¿Qué estructura de financiación recomendarías para cubrir unas NOF estructuralmente positivas?<em>Sección: Decisiones Estratégicas</em></div>
+    </div>
+    <div class="question-item">
+      <span class="q-num">6</span>
+      <div class="q-text">Si fueras el director financiero de MÁLAGA CRUISE HUB, ¿negociarías para cobrar antes de las navieras o para pagar más tarde a los proveedores? ¿Cuál tiene más impacto y por qué?<em>Reflexión final</em></div>
+    </div>
+  </div>
+
+</div>
+</div><!-- /view-crucero -->
+
+
+<!-- ===== VISTA CASO CAPITAL EVENTS ===== -->
+<div class="view" id="view-events">
+<div class="case-view">
+
+  <div class="breadcrumb">
+    <a onclick="showIndex()">Casos prácticos</a>
+    <span>›</span>
+    <span>CAPITAL EVENTS</span>
+  </div>
+
+  <div class="case-header">
+    <span class="case-sector-tag" style="--sector-color:#4A3F7A">Eventos MICE · Caso 05 · Madrid</span>
+    <h1>CAPITAL EVENTS</h1>
+    <p class="lead">Congresos médicos, cenas de empresa, lanzamientos de producto. Los clientes pagan una señal al contratar y el resto antes del evento. El dinero llega antes de que el negocio empiece a gastar. La pregunta es: ¿cuánto vale ese privilegio?</p>
+    <div class="case-pills">
+      <span class="case-pill">Horizonte 5 años</span>
+      <span class="case-pill">Dificultad alta</span>
+      <span class="case-pill">Cobro anticipado</span>
+      <span class="case-pill">NOF negativas</span>
+    </div>
+  </div>
+
+  <div class="case-section">
+    <h2>El negocio</h2>
+    <p>Sofía Marchena e Iñaki Uribe fundan <strong>CAPITAL EVENTS S.L.</strong> en Madrid con un modelo claro: organización integral de eventos corporativos (congresos, convenciones, galas, teambuilding) para empresas del IBEX 35 y organizaciones científicas. Madrid es la segunda ciudad europea por número de congresos internacionales.</p>
+    <p>La clave financiera del modelo: los clientes corporativos firman un contrato y pagan el <strong>40% al contratar</strong> (señal) y el <strong>60% restante 15 días antes del evento</strong>. La empresa, en cambio, paga a sus proveedores (catering, AV, espacios, azafatas) entre 0 y 30 días después del evento. Resultado: el dinero del cliente está en la cuenta de CAPITAL EVENTS antes de que el negocio haya gastado un euro.</p>
+    <p>Este modelo genera <strong>NOF negativas</strong>: los clientes financian la operativa de la empresa. Es el caso especular de MÁLAGA CRUISE HUB.</p>
+
+    <div class="flow-diagram">
+      <div class="flow-node accent" style="--sector-color:#4A3F7A"><strong>Contrato</strong>40% señal<br>al firmar</div>
+      <div class="flow-arrow">›</div>
+      <div class="flow-node"><strong>−15 días</strong>60% restante<br>antes evento</div>
+      <div class="flow-arrow">›</div>
+      <div class="flow-node"><strong>Evento</strong>Ejecución<br>y servicio</div>
+      <div class="flow-arrow">›</div>
+      <div class="flow-node"><strong>+30 días</strong>Pago a<br>proveedores</div>
+    </div>
+  </div>
+
+  <div class="case-section highlight" style="--sector-color:#4A3F7A">
+    <h2>Plan de inversión</h2>
+
+    <h3>Activo material</h3>
+    <table class="data-table">
+      <thead><tr><th>Elemento</th><th>Valor</th><th>Vida útil</th><th>Valor residual</th></tr></thead>
+      <tbody>
+        <tr><td>Equipos audiovisuales propios (pantallas, sonido)</td><td class="num">35.000 €</td><td class="num">5 años</td><td class="num">5.000 €</td></tr>
+        <tr><td>Mobiliario oficina Madrid (zona Azca)</td><td class="num">12.000 €</td><td class="num">10 años</td><td class="num">1.000 €</td></tr>
+        <tr><td>Vehículo de coordinación</td><td class="num">25.000 €</td><td class="num">6 años</td><td class="num">5.000 €</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Activo intangible</h3>
+    <table class="data-table">
+      <thead><tr><th>Elemento</th><th>Valor</th><th>Vida útil</th><th>Valor residual</th></tr></thead>
+      <tbody>
+        <tr><td>Software gestión de eventos (CRM + ERP)</td><td class="num">18.000 €</td><td class="num">5 años</td><td class="num">0 €</td></tr>
+        <tr><td>Marca y desarrollo comercial inicial</td><td class="num">8.000 €</td><td class="num">5 años</td><td class="num">0 €</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Necesidades de circulante</h3>
+    <table class="data-table">
+      <thead><tr><th>Concepto</th><th>Importe</th></tr></thead>
+      <tbody>
+        <tr><td>Existencias (material producción, merchandising)</td><td class="num">3.000 €</td></tr>
+        <tr><td>Tesorería inicial</td><td class="num">15.000 €</td></tr>
+        <tr class="total"><td>Total inversión</td><td class="num">116.000 €</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="case-section">
+    <h2>Plan de financiación</h2>
+    <table class="data-table">
+      <thead><tr><th>Fuente</th><th>Importe</th><th>Condiciones</th></tr></thead>
+      <tbody>
+        <tr><td>Capital propio (Sofía e Iñaki + business angel)</td><td class="num">66.000 €</td><td>Angel aporta 20.000 € por 15% del capital</td></tr>
+        <tr><td>Préstamo bancario</td><td class="num">50.000 €</td><td>5 años, 5% anual, cuota constante</td></tr>
+        <tr class="total"><td>Total financiación</td><td class="num">116.000 €</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="case-section highlight" style="--sector-color:#4A3F7A">
+    <h2>Previsión de ingresos</h2>
+    <p>CAPITAL EVENTS trabaja con dos tipos de evento con perfiles de cobro distintos. Los clientes corporativos pagan con 40% al firmar y 60% antes del evento; prácticamente no hay cobros pendientes. El PMC efectivo es negativo (cobran antes de prestar el servicio), pero en la app modelamos como PMC ≈ −30 días, que en la práctica se introduce como 0 (la app no acepta negativos, pero el alumno debe entender la implicación en NOF).</p>
+
+    <table class="data-table">
+      <thead><tr><th>Tipo de evento</th><th>Eventos/año</th><th>Ingreso medio</th><th>Ingresos año 1</th><th>PMC efectivo</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Congresos y convenciones (≥200 asistentes)</td>
+          <td class="num">8</td>
+          <td class="num">35.000 €</td>
+          <td class="num">280.000 €</td>
+          <td class="num">−30 días</td>
+        </tr>
+        <tr>
+          <td>Eventos corporativos medianos (50–200 asist.)</td>
+          <td class="num">24</td>
+          <td class="num">12.500 €</td>
+          <td class="num">300.000 €</td>
+          <td class="num">−20 días</td>
+        </tr>
+        <tr class="total">
+          <td>Total ingresos año 1</td>
+          <td class="num">32 eventos</td>
+          <td></td>
+          <td class="num">580.000 €</td>
+          <td class="num">¿?</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="trap-alert">
+      <strong>Reflexión clave (no es un cálculo):</strong> En este caso el PMC es negativo: la empresa cobra antes de gastar. En la app introduce PMC = 0 días para modelarlo. La lección está en las NOF: con PMC muy bajo (≈0), PMP alto (30 días) y PME bajo (5 días), el CTT será negativo → NOF negativas → los clientes financian la operativa. ¿Cuánto capital ahorra la empresa gracias a este modelo?
+    </div>
+
+    <div class="calc-box">
+      <div class="calc-label">CTT estimado</div>
+      <div class="calc-formula">CTT = PMC + PME − PMP ≈ 0 + 5 − 30 = −25 días</div>
+      <div class="calc-hint">Con ventas de 580.000 €: NOF ≈ 580.000 / 365 × (−25) ≈ −39.726 € → los clientes financian casi 40.000 € de la operativa de la empresa.</div>
+    </div>
+
+    <h3>Tasas de crecimiento años 2–5</h3>
+    <table class="data-table">
+      <thead><tr><th>Año</th><th>Crecimiento</th><th>Justificación</th></tr></thead>
+      <tbody>
+        <tr><td>Año 2</td><td class="num">+35%</td><td>Contratos marco con 3 empresas del IBEX 35</td></tr>
+        <tr><td>Año 3</td><td class="num">+25%</td><td>Expansión a eventos internacionales (inglés)</td></tr>
+        <tr><td>Año 4</td><td class="num">+15%</td><td>Consolidación de la cartera</td></tr>
+        <tr><td>Año 5</td><td class="num">+10%</td><td>Madurez</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="case-section">
+    <h2>Estructura de costes</h2>
+
+    <h3>Aprovisionamientos (año 1)</h3>
+    <table class="data-table">
+      <thead><tr><th>Concepto</th><th>Importe año 1</th></tr></thead>
+      <tbody>
+        <tr><td>Catering y restauración (subcontratado)</td><td class="num">145.000 €</td></tr>
+        <tr><td>Espacios y salas (alquiler por evento)</td><td class="num">87.000 €</td></tr>
+        <tr><td>Azafatas, técnicos AV freelance</td><td class="num">58.000 €</td></tr>
+        <tr><td>Material producción y decoración</td><td class="num">20.000 €</td></tr>
+        <tr class="total"><td>Total aprovisionamientos</td><td class="num">310.000 €</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:13px;color:var(--muted);margin-top:8px">PM Almacenamiento: <strong>5 días</strong> &nbsp;|&nbsp; PM Pago proveedores: <strong>30 días</strong> (catering y espacios aceptan 30 días)</p>
+
+    <h3>Gastos de personal (año 1)</h3>
+    <table class="data-table">
+      <thead><tr><th>Puesto</th><th>Coste empresa/año</th></tr></thead>
+      <tbody>
+        <tr><td>Sofía (directora general y comercial)</td><td class="num">45.000 €</td></tr>
+        <tr><td>Iñaki (director de producción)</td><td class="num">42.000 €</td></tr>
+        <tr><td>Project manager junior</td><td class="num">28.000 €</td></tr>
+        <tr><td>Asistente de coordinación</td><td class="num">22.000 €</td></tr>
+        <tr class="total"><td>Total personal año 1</td><td class="num">137.000 €</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Otros gastos operativos (año 1)</h3>
+    <table class="data-table">
+      <thead><tr><th>Concepto</th><th>Importe/año</th></tr></thead>
+      <tbody>
+        <tr><td>Alquiler oficina Madrid (zona Azca)</td><td class="num">28.800 €</td></tr>
+        <tr><td>Seguros RC y de evento</td><td class="num">8.000 €</td></tr>
+        <tr><td>Marketing y relaciones corporativas</td><td class="num">12.000 €</td></tr>
+        <tr><td>Telecomunicaciones y software</td><td class="num">6.000 €</td></tr>
+        <tr class="total"><td>Total otros gastos año 1</td><td class="num">54.800 €</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="case-section">
+    <h2>Hipótesis fiscales y financieras</h2>
+    <table class="data-table">
+      <thead><tr><th>Parámetro</th><th>Valor</th></tr></thead>
+      <tbody>
+        <tr><td>Tipo impositivo (IS)</td><td class="num">25%</td></tr>
+        <tr><td>Coste préstamo bancario</td><td class="num">5% anual</td></tr>
+        <tr><td>Beta sector eventos y MICE</td><td class="num">1,20</td></tr>
+        <tr><td>Rf, Rm</td><td class="num">3,2% y 8,6%</td></tr>
+        <tr><td>Tasa g perpetuo</td><td class="num">2,5%</td></tr>
+        <tr><td>Dividendos años 1–2</td><td class="num">0%</td></tr>
+        <tr><td>Dividendos años 3–5</td><td class="num">30% del beneficio neto</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="case-section highlight" style="--sector-color:#B07D2E">
+    <h2>Aspectos a analizar con atención</h2>
+
+    <div class="trap-alert">
+      <strong>Trampa 1 — NOF negativas no son un regalo:</strong> Las NOF negativas significan que los clientes financian la operativa. Pero en la app el FM puede aparecer negativo igualmente. ¿Por qué? ¿Puede un negocio con NOF negativas tener FM negativo? Descompón FM = NOF + PTN.
+    </div>
+
+    <div class="trap-alert">
+      <strong>Trampa 2 — Crecimiento y free cash:</strong> En el año 2, las ventas crecen un 35%. Con NOF negativas, el crecimiento <em>genera</em> caja adicional (efecto inverso al caso de Málaga). ¿Cuánta caja adicional genera el crecimiento del año 2 gracias a las NOF negativas?
+    </div>
+
+    <div class="trap-alert">
+      <strong>Trampa 3 — Business angel y dilución:</strong> El business angel entra con 20.000 € por el 15% del capital. ¿A qué valoración implícita pre-money entra? ¿Es razonable teniendo en cuenta el VAN del proyecto?
+    </div>
+  </div>
+
+  <div class="app-summary">
+    <h3>Resumen de datos para introducir en la app</h3>
+
+    <div class="app-section-label">Inversión inicial — Material</div>
+    <div class="app-row"><span class="field">Equipos audiovisuales</span><span class="value">35.000 € · 5 años · residual 5.000 €</span></div>
+    <div class="app-row"><span class="field">Mobiliario oficina</span><span class="value">12.000 € · 10 años · residual 1.000 €</span></div>
+    <div class="app-row"><span class="field">Vehículo coordinación</span><span class="value">25.000 € · 6 años · residual 5.000 €</span></div>
+
+    <div class="app-section-label">Inversión inicial — Intangible</div>
+    <div class="app-row"><span class="field">Software gestión eventos</span><span class="value">18.000 € · 5 años · residual 0</span></div>
+    <div class="app-row"><span class="field">Marca y desarrollo comercial</span><span class="value">8.000 € · 5 años · residual 0</span></div>
+
+    <div class="app-section-label">Circulante inicial</div>
+    <div class="app-row"><span class="field">Existencias</span><span class="value">3.000 €</span></div>
+    <div class="app-row"><span class="field">Tesorería inicial</span><span class="value">15.000 €</span></div>
+
+    <div class="app-section-label">Financiación</div>
+    <div class="app-row"><span class="field">Capital propio</span><span class="value">66.000 €</span></div>
+    <div class="app-row"><span class="field">Préstamo bancario</span><span class="value">50.000 € · 5 años · 5%</span></div>
+
+    <div class="app-section-label">Ingresos año 1</div>
+    <div class="app-row"><span class="field">Congresos y convenciones</span><span class="value">8 eventos × 35.000 € = 280.000 €</span></div>
+    <div class="app-row"><span class="field">Eventos corporativos medianos</span><span class="value">24 eventos × 12.500 € = 300.000 €</span></div>
+    <div class="app-row"><span class="field">Crecimiento años 2–5</span><span class="value">35% / 25% / 15% / 10%</span></div>
+
+    <div class="app-section-label">Períodos medios</div>
+    <div class="app-row"><span class="field">PM Cobro</span><span class="value">0 días (cobro anticipado; introduce 0 en la app)</span></div>
+    <div class="app-row"><span class="field">PM Almacenamiento</span><span class="value">5 días</span></div>
+    <div class="app-row"><span class="field">PM Pago proveedores</span><span class="value">30 días</span></div>
+
+    <div class="app-section-label">Costes año 1</div>
+    <div class="app-row"><span class="field">Aprovisionamientos</span><span class="value">310.000 €</span></div>
+    <div class="app-row"><span class="field">Personal</span><span class="value">137.000 €</span></div>
+    <div class="app-row"><span class="field">Otros gastos</span><span class="value">54.800 €</span></div>
+
+    <div class="app-section-label">Hipótesis fiscales</div>
+    <div class="app-row"><span class="field">Tipo impositivo</span><span class="value">25%</span></div>
+    <div class="app-row"><span class="field">Beta / Rf / Rm</span><span class="value">1,20 / 3,2% / 8,6%</span></div>
+    <div class="app-row"><span class="field">g perpetuo</span><span class="value">2,5%</span></div>
+  </div>
+
+  <div class="questions-block" style="--sector-color:#4A3F7A">
+    <h3>Preguntas de análisis e interpretación</h3>
+    <div class="question-item">
+      <span class="q-num">1</span>
+      <div class="q-text">¿Por qué el cobro anticipado genera NOF negativas? ¿Qué ventaja financiera concreta supone para CAPITAL EVENTS frente a MÁLAGA CRUISE HUB?<em>Sección: Ciclo de Caja y Fondo de Maniobra</em></div>
+    </div>
+    <div class="question-item">
+      <span class="q-num">2</span>
+      <div class="q-text">Descompón el FM del año 1 en NOF + PTN. ¿Son coherentes los tres valores? ¿Qué lectura da el FM de la salud financiera del negocio?<em>Sección: Fondo de Maniobra</em></div>
+    </div>
+    <div class="question-item">
+      <span class="q-num">3</span>
+      <div class="q-text">En el año 2 las ventas crecen un 35%. ¿Las NOF negativas generan caja adicional con el crecimiento? Cuantifica el efecto y compáralo con el año 2 de MÁLAGA CRUISE HUB.<em>Sección: Ciclo de Caja</em></div>
+    </div>
+    <div class="question-item">
+      <span class="q-num">4</span>
+      <div class="q-text">El business angel invierte 20.000 € por el 15% del capital. ¿A qué valoración pre-money equivale eso? ¿Es coherente con el VAN del proyecto que calcula la app?<em>Sección: Valoración y WACC</em></div>
+    </div>
+    <div class="question-item">
+      <span class="q-num">5</span>
+      <div class="q-text">Con una beta de 1,20 y los parámetros dados, ¿cuál es el WACC del proyecto? ¿Crea valor según el EVA? ¿A partir de qué año?<em>Sección: Valoración y WACC</em></div>
+    </div>
+    <div class="question-item">
+      <span class="q-num">6</span>
+      <div class="q-text">Resume en un párrafo la diferencia fundamental entre el modelo financiero de CAPITAL EVENTS y el de MÁLAGA CRUISE HUB. ¿Cuál preferirías tú como emprendedor y por qué?<em>Reflexión comparativa entre casos</em></div>
+    </div>
+  </div>
+
+</div>
+</div><!-- /view-events -->
+
+<script>
+function showIndex() {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-index').classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function showCase(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  const el = document.getElementById('view-' + id);
+  if (el) {
+    el.classList.add('active');
+    window.scrollTo(0, 0);
+  }
+}
+
+function toggleHint(btn) {
+  btn.classList.toggle('open');
+  const content = btn.nextElementSibling;
+  content.style.display = content.style.display === 'block' ? 'none' : 'block';
+}
+</script>
+
+</body>
+</html>
