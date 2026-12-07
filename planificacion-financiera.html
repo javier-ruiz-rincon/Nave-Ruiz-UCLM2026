@@ -8,9 +8,9 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --bg:#0d0f14;--bg2:#151820;--bg3:#1c2030;--bg4:#232840;
-  --gold:#f0b429;--gold2:#fcd34d;--teal:#2dd4bf;--red:#f87171;--green:#4ade80;--orange:#fb923c;
-  --text:#e8eaf0;--muted:#8892a8;--border:#2a3050;
+  --bg:#f7f8fc;--bg2:#ffffff;--bg3:#f0f2f7;--bg4:#e8ebf4;
+  --gold:#b8860b;--gold2:#d4a017;--teal:#0d7a6e;--red:#c0392b;--green:#1a7a3c;--orange:#c0580a;
+  --text:#1a1f36;--muted:#5a6475;--border:#d0d5e3;
 }
 body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;font-size:14px}
 .app{display:flex;height:100vh;overflow:hidden}
@@ -31,7 +31,7 @@ body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,san
 .topbar h2{font-size:18px;font-weight:700}
 .topbar-actions{display:flex;gap:8px;align-items:center}
 .btn{padding:7px 14px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;border:none;transition:all .15s;font-family:inherit}
-.btn-gold{background:var(--gold);color:#0d0f14}
+.btn-gold{background:var(--gold);color:#ffffff}
 .btn-gold:hover{background:var(--gold2)}
 .btn-outline{background:transparent;color:var(--muted);border:1px solid var(--border)}
 .btn-outline:hover{color:var(--text);border-color:var(--muted)}
@@ -65,7 +65,7 @@ th{text-align:left;padding:7px 10px;font-size:10px;color:var(--muted);font-weigh
 td{padding:8px 10px;border-bottom:1px solid var(--border);font-family:'Courier New',monospace;font-size:11px}
 tr:last-child td{border-bottom:none}
 tr.tr-total td{background:var(--bg3);font-weight:700}
-tr.tr-section td{background:var(--bg4);font-family:inherit;font-size:12px;font-weight:700;color:var(--text)}
+tr.tr-section td{background:var(--bg4);font-family:inherit;font-size:12px;font-weight:700;color:var(--text);border-bottom:1px solid var(--border)}
 .td-l{font-family:inherit;color:var(--muted);font-size:11px}
 .td-bold{font-weight:700;color:var(--text)}
 .td-pos{color:var(--green)}.td-neg{color:var(--red)}.td-gold{color:var(--gold)}.td-teal{color:var(--teal)}
@@ -73,12 +73,12 @@ tr.tr-section td{background:var(--bg4);font-family:inherit;font-size:12px;font-w
 .tab{padding:6px 14px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;color:var(--muted);transition:all .15s}
 .tab.active{background:var(--bg2);color:var(--gold)}
 .badge{display:inline-block;padding:2px 7px;border-radius:20px;font-size:10px;font-weight:700}
-.badge-green{background:#052e16;color:var(--green)}.badge-red{background:#2d0d0d;color:var(--red)}.badge-gold{background:#1c1400;color:var(--gold)}.badge-orange{background:#1c0a00;color:var(--orange)}
+.badge-green{background:#d1fae5;color:var(--green)}.badge-red{background:#fee2e2;color:var(--red)}.badge-gold{background:#fef9c3;color:var(--gold)}.badge-orange{background:#ffedd5;color:var(--orange)}
 .divider{height:1px;background:var(--border);margin:16px 0}
 .alert{padding:10px 14px;border-radius:8px;font-size:12px;margin-bottom:14px;display:flex;align-items:flex-start;gap:8px}
-.alert-error{background:#2d0d0d;border:1px solid #5a1d1d;color:#fca5a5}
-.alert-warn{background:#1c1000;border:1px solid #6b3a00;color:#fcd34d}
-.alert-ok{background:#052e16;border:1px solid #0f5132;color:#86efac}
+.alert-error{background:#fee2e2;border:1px solid #fca5a5;color:#991b1b}
+.alert-warn{background:#fef9c3;border:1px solid #d97706;color:#92400e}
+.alert-ok{background:#d1fae5;border:1px solid #34d399;color:#065f46}
 .alert-hidden{display:none}
 .chart-wrap{position:relative;width:100%}
 .hidden{display:none}
@@ -139,27 +139,27 @@ tr.tr-section td{background:var(--bg4);font-family:inherit;font-size:12px;font-w
 .lp-card-title{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
 .lp-card-value{font-size:18px;font-weight:700;color:var(--gold);font-family:'Courier New',monospace}
 .lp-card-sub{font-size:10px;color:var(--muted);margin-top:2px}
-.warn-box{background:#1c1000;border:1px solid #6b3a00;border-radius:6px;padding:8px 12px;font-size:11px;color:#fcd34d;margin-top:10px}
-.ok-box{background:#052e16;border:1px solid #0f5132;border-radius:6px;padding:8px 12px;font-size:11px;color:#86efac;margin-top:10px}
+.warn-box{background:#fef9c3;border:1px solid #d97706;border-radius:6px;padding:8px 12px;font-size:11px;color:#92400e;margin-top:10px}
+.ok-box{background:#d1fae5;border:1px solid #34d399;border-radius:6px;padding:8px 12px;font-size:11px;color:#065f46;margin-top:10px}
 </style>
 </head>
 <body>
 
 <!-- ══════════════════ PASSWORD GATE ══════════════════ -->
-<div id="pw-gate" style="display:none;position:fixed;inset:0;z-index:99999;background:linear-gradient(135deg,#0d0f14 0%,#1c2030 60%,#232840 100%);align-items:center;justify-content:center;font-family:'Segoe UI',system-ui,sans-serif">
-  <div style="background:#151820;border:1px solid #2a3050;border-radius:16px;padding:48px 56px;max-width:400px;width:90%;box-shadow:0 24px 64px rgba(0,0,0,.5);text-align:center">
+<div id="pw-gate" style="display:none;position:fixed;inset:0;z-index:99999;background:linear-gradient(135deg,#f0f4ff 0%,#e8ebf8 60%,#dde3f5 100%);align-items:center;justify-content:center;font-family:'Segoe UI',system-ui,sans-serif">
+  <div style="background:#ffffff;border:1px solid #d0d5e3;border-radius:16px;padding:48px 56px;max-width:400px;width:90%;box-shadow:0 24px 64px rgba(0,0,0,.12);text-align:center">
     <div style="font-size:48px;margin-bottom:16px">📊</div>
-    <h1 style="font-size:20px;font-weight:700;color:#f0b429;margin-bottom:6px">PlanFinanciero</h1>
-    <p style="font-size:13px;color:#8892a8;margin-bottom:8px">Herramienta didáctica universitaria</p>
-    <p style="font-size:12px;color:#4a5568;margin-bottom:32px">Introduce la contraseña para acceder</p>
+    <h1 style="font-size:20px;font-weight:700;color:#b8860b;margin-bottom:6px">PlanFinanciero</h1>
+    <p style="font-size:13px;color:#5a6475;margin-bottom:8px">Herramienta didáctica universitaria</p>
+    <p style="font-size:12px;color:#8892a8;margin-bottom:32px">Introduce la contraseña para acceder</p>
     <input id="pw-input" type="password" placeholder="Contraseña" autocomplete="current-password"
-      style="width:100%;padding:11px 16px;background:#1c2030;border:2px solid #2a3050;border-radius:8px;font-size:14px;outline:none;color:#e8eaf0;transition:border .2s;margin-bottom:12px;font-family:inherit"
-      onfocus="this.style.borderColor='#f0b429'" onblur="this.style.borderColor='#2a3050'"
+      style="width:100%;padding:11px 16px;background:#f7f8fc;border:2px solid #d0d5e3;border-radius:8px;font-size:14px;outline:none;color:#1a1f36;transition:border .2s;margin-bottom:12px;font-family:inherit"
+      onfocus="this.style.borderColor='#b8860b'" onblur="this.style.borderColor='#d0d5e3'"
       onkeydown="if(event.key==='Enter')checkPw()">
-    <button onclick="checkPw()" style="width:100%;padding:12px;background:#f0b429;color:#0d0f14;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;transition:background .2s;font-family:inherit"
-      onmouseover="this.style.background='#fcd34d'" onmouseout="this.style.background='#f0b429'">Acceder</button>
-    <div id="pw-err" style="color:#f87171;font-size:12px;margin-top:10px;min-height:16px"></div>
-    <p style="font-size:11px;color:#4a5568;margin-top:24px">Universidad de Castilla-La Mancha</p>
+    <button onclick="checkPw()" style="width:100%;padding:12px;background:#b8860b;color:#ffffff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;transition:background .2s;font-family:inherit"
+      onmouseover="this.style.background='#d4a017'" onmouseout="this.style.background='#b8860b'">Acceder</button>
+    <div id="pw-err" style="color:#c0392b;font-size:12px;margin-top:10px;min-height:16px"></div>
+    <p style="font-size:11px;color:#8892a8;margin-top:24px">Universidad de Castilla-La Mancha</p>
   </div>
 </div>
 
@@ -294,6 +294,21 @@ tr.tr-section td{background:var(--bg4);font-family:inherit;font-size:12px;font-w
         </div>
       </div>
     </div>
+  <!-- REFLEXIÓN INVERSIÓN -->
+  <div class="reflect-box" style="margin-top:18px">
+    <div class="reflect-box-header">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      Justificación de las inversiones iniciales
+    </div>
+    <textarea id="ref-inv-justif" rows="4" placeholder="Describe aquí los activos que forman la inversión inicial y justifica por qué son necesarios para el negocio. ¿Por qué esa cuantía? ¿En qué fuentes te basas para estimar los precios de los activos? ¿Se han considerado alternativas de menor coste (alquiler vs. compra, por ejemplo)?"></textarea>
+  </div>
+  <div class="reflect-box" style="margin-top:14px">
+    <div class="reflect-box-header">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      Decisiones sobre la vida útil y amortización
+    </div>
+    <textarea id="ref-inv-amort" rows="3" placeholder="Comenta las vidas útiles elegidas para cada activo. ¿Son coherentes con la normativa contable y el uso real previsto? ¿Qué impacto tiene la amortización anual en la cuenta de resultados?"></textarea>
+  </div>
   </div>
 
   <!-- ===== FINANCIERO ===== -->
@@ -598,6 +613,21 @@ tr.tr-section td{background:var(--bg4);font-family:inherit;font-size:12px;font-w
       <div class="card-title">Evolución del balance</div>
       <div class="chart-wrap" style="height:260px"><canvas id="chart-balance" role="img" aria-label="Evolución balance"></canvas></div>
     </div>
+  <!-- REFLEXIÓN BALANCE -->
+  <div class="reflect-box" style="margin-top:18px">
+    <div class="reflect-box-header">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      Análisis del equilibrio patrimonial
+    </div>
+    <textarea id="ref-bal-equilibrio" rows="4" placeholder="Comenta la estructura del balance al cierre de cada año. ¿Crece el patrimonio neto? ¿El activo corriente supera al pasivo corriente (solvencia a corto plazo)? ¿La empresa está bien capitalizada o depende excesivamente de deuda?"></textarea>
+  </div>
+  <div class="reflect-box" style="margin-top:14px">
+    <div class="reflect-box-header">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      Evolución del endeudamiento y política de distribución
+    </div>
+    <textarea id="ref-bal-endeud" rows="3" placeholder="Analiza la evolución de la deuda a lo largo del horizonte proyectado. ¿Mejora el ratio de endeudamiento (Deuda/Patrimonio)? ¿Se distribuyen dividendos o se retienen resultados? ¿Qué impacto tiene esa decisión sobre la solidez financiera futura?"></textarea>
+  </div>
   </div>
 
   <!-- ===== TESORERÍA ===== -->
@@ -747,6 +777,21 @@ tr.tr-section td{background:var(--bg4);font-family:inherit;font-size:12px;font-w
 
     <!-- hidden real values for JS -->
     <div id="tes-real-data" style="display:none"></div>
+  <!-- REFLEXIÓN TESORERÍA -->
+  <div class="reflect-box" style="margin-top:18px">
+    <div class="reflect-box-header">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      Análisis de la tesorería generada
+    </div>
+    <textarea id="ref-tes-analisis" rows="4" placeholder="¿En qué años la empresa genera tesorería positiva? ¿Cuándo alcanza el punto de equilibrio de tesorería? ¿Hay años con saldo negativo que pongan en riesgo la continuidad? ¿Qué medidas se proponen para cubrirlos (póliza de crédito, ajuste de pagos, etc.)?"></textarea>
+  </div>
+  <div class="reflect-box" style="margin-top:14px">
+    <div class="reflect-box-header">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      Decisiones sobre la gestión de la liquidez
+    </div>
+    <textarea id="ref-tes-liquidez" rows="3" placeholder="Comenta las decisiones tomadas para garantizar la liquidez del negocio. ¿Se ha previsto una reserva de tesorería mínima? ¿Se negocia un período de carencia en los préstamos? ¿Qué margen de seguridad existe frente a desviaciones en ventas?"></textarea>
+  </div>
   </div>
 
   <!-- ===== FONDO DE MANIOBRA ===== -->
@@ -2621,6 +2666,12 @@ function exportPDF(){
   // Tablas financieras (HTML ya renderizado)
   const htmlPyGHead = th('tr-pyg-head');
   const htmlPyG     = th('tbody-pyg');
+  // Balance: combinar activo + pasivo en una sola tabla con cabeceras de grupo
+  const _balActHead = th('tr-activo-head');
+  const _balActBody = th('tbody-activo');
+  const _balPasHead = th('tr-pasivo-head');
+  const _balPasBody = th('tbody-pasivo');
+  const htmlBal     = `<tr style="background:#f0f4ff"><td colspan="20" style="font-weight:700;font-size:9pt;padding:6px 8px;letter-spacing:.5px;text-transform:uppercase">ACTIVO</td></tr>${_balActBody}<tr style="background:#f0f4ff"><td colspan="20" style="font-weight:700;font-size:9pt;padding:6px 8px;letter-spacing:.5px;text-transform:uppercase">PASIVO Y PATRIMONIO NETO</td></tr>${_balPasBody}`;
   const htmlTes     = th('tbody-tes');
   const htmlFM      = th('tbody-fm');
   const htmlFMHead  = th('tr-fm-head');
@@ -2678,6 +2729,13 @@ function exportPDF(){
   const rfSensPrestamo  = tv('ref-sens-prestamo');
   const rfSensGarantias = tv('ref-sens-garantias');
   const rfSensUmbral    = tv('ref-sens-umbral');
+  // Nuevas reflexiones (inversión, balance, tesorería)
+  const rfInvJustif     = tv('ref-inv-justif');
+  const rfInvAmort      = tv('ref-inv-amort');
+  const rfBalEquilibrio = tv('ref-bal-equilibrio');
+  const rfBalEndeud     = tv('ref-bal-endeud');
+  const rfTesAnalisis   = tv('ref-tes-analisis');
+  const rfTesLiquidez   = tv('ref-tes-liquidez');
 
   // ── función auxiliar para bloques de reflexión ───────────────────────────
   function bloqueRef(titulo, texto){
@@ -2850,6 +2908,9 @@ ${seccion(1,'Inversión y financiación inicial','🏗️')}
   <div class="dato"><span class="dk">Tipo de interés</span><span class="dv">${intDeuda}%</span></div>
   <div class="dato"><span class="dk">Plazo del préstamo</span><span class="dv">${plazoAnios} años</span></div>
 </div>
+
+${bloqueRef('Justificación de las inversiones iniciales', rfInvJustif)}
+${bloqueRef('Decisiones sobre vida útil y amortización', rfInvAmort)}
 </div>
 
 <!-- ════════════════ 2. RESULTADOS ════════════════ -->
@@ -2868,17 +2929,31 @@ ${bloqueRef('Riesgos que podrían hacer inviable el proyecto', rfViabRiesgos)}
 ${bloqueRef('Recomendación final de inversión', rfViabReco)}
 </div>
 
-<!-- ════════════════ 3. TESORERÍA ════════════════ -->
+<!-- ════════════════ 3. BALANCE ════════════════ -->
 <div class="pb">
-${seccion(3,'Presupuesto de tesorería','💰')}
+${seccion(3,'Balance de situación','🗂️')}
+<table>
+  <tbody>${htmlBal}</tbody>
+</table>
+
+${bloqueRef('Análisis del equilibrio patrimonial', rfBalEquilibrio)}
+${bloqueRef('Evolución del endeudamiento y política de distribución', rfBalEndeud)}
+</div>
+
+<!-- ════════════════ 4. TESORERÍA ════════════════ -->
+<div class="pb">
+${seccion(4,'Presupuesto de tesorería','💰')}
 <table>
   <tbody>${htmlTes}</tbody>
 </table>
+
+${bloqueRef('Análisis de la tesorería generada', rfTesAnalisis)}
+${bloqueRef('Decisiones sobre la gestión de la liquidez', rfTesLiquidez)}
 </div>
 
-<!-- ════════════════ 4. FONDO DE MANIOBRA ════════════════ -->
+<!-- ════════════════ 5. FONDO DE MANIOBRA ════════════════ -->
 <div class="pb">
-${seccion(4,'Fondo de maniobra y NOF','⚖️')}
+${seccion(5,'Fondo de maniobra y NOF','⚖️')}
 <table>
   <thead><tr>${htmlFMHead}</tr></thead>
   <tbody>${htmlFM}</tbody>
@@ -2888,9 +2963,9 @@ ${bloqueRef('Interpretación del FM y su relación con NOF', rfFmAnalisis)}
 ${bloqueRef('Medidas para mejorar el FM', rfFmMejora)}
 </div>
 
-<!-- ════════════════ 5. CICLO DE CAJA ════════════════ -->
+<!-- ════════════════ 6. CICLO DE CAJA ════════════════ -->
 <div class="pb">
-${seccion(5,'Ciclo de caja (CTT) y necesidades operativas (NOF)','🔄')}
+${seccion(6,'Ciclo de caja (CTT) y necesidades operativas (NOF)','🔄')}
 
 <div class="ciclo-params">
   <div class="ciclo-param">
@@ -2918,9 +2993,9 @@ ${bloqueRef('PMP — plazo negociado con proveedores', rfCicloPmp)}
 ${bloqueRef('Análisis de sensibilidad del CTT (+15 días PMC)', rfCicloSens)}
 </div>
 
-<!-- ════════════════ 6. DATOS FINANCIEROS CLAVE ════════════════ -->
+<!-- ════════════════ 7. DATOS FINANCIEROS CLAVE ════════════════ -->
 <div class="pb">
-${seccion(6,'Parámetros financieros y valoración','📈')}
+${seccion(7,'Parámetros financieros y valoración','📈')}
 
 <div class="sub-titulo">Coste de capital (CAPM / WACC)</div>
 <div class="datos-grid">
@@ -2942,9 +3017,9 @@ ${bloqueRef('Valoración residual: método elegido y supuestos de g', rfVr)}
 ${bloqueRef('EVA: ¿el negocio crea o destruye valor económico?', rfEva)}
 </div>
 
-<!-- ════════════════ 7. ANÁLISIS DE RIESGOS ════════════════ -->
+<!-- ════════════════ 8. ANÁLISIS DE RIESGOS ════════════════ -->
 <div class="pb">
-${seccion(7,'Análisis de riesgos y sensibilidad','⚠️')}
+${seccion(8,'Análisis de riesgos y sensibilidad','⚠️')}
 
 <div class="esc-grid">
   <div class="esc-card base">
@@ -2982,9 +3057,9 @@ ${bloqueRef('Garantías y medidas de mitigación de riesgos', rfSensGarantias)}
 ${bloqueRef('Umbral mínimo de ventas para la viabilidad del proyecto', rfSensUmbral)}
 </div>
 
-<!-- ════════════════ 8. DECISIONES ESTRATÉGICAS ════════════════ -->
+<!-- ════════════════ 9. DECISIONES ESTRATÉGICAS ════════════════ -->
 <div class="pb">
-${seccion(8,'Decisiones estratégicas y largo plazo','🛡️')}
+${seccion(9,'Decisiones estratégicas y largo plazo','🛡️')}
 
 <table>
   <thead>
@@ -3059,7 +3134,10 @@ const SIMPLE_IDS = [
   'ref-ciclo-pmc','ref-ciclo-pme','ref-ciclo-pmp','ref-ciclo-sens',
   'ref-viab-econo','ref-viab-riesgos','ref-viab-reco',
   'ref-sens-probable','ref-sens-prestamo','ref-sens-garantias','ref-sens-umbral',
-  'ref-conclusion'
+  'ref-conclusion',
+  'ref-inv-justif','ref-inv-amort',
+  'ref-bal-equilibrio','ref-bal-endeud',
+  'ref-tes-analisis','ref-tes-liquidez'
 ];
 
 function saveSession(){
