@@ -2672,7 +2672,25 @@ function exportPDF(){
   const _balPasHead = th('tr-pasivo-head');
   const _balPasBody = th('tbody-pasivo');
   const htmlBal     = `<tr style="background:#f0f4ff"><td colspan="20" style="font-weight:700;font-size:9pt;padding:6px 8px;letter-spacing:.5px;text-transform:uppercase">ACTIVO</td></tr>${_balActBody}<tr style="background:#f0f4ff"><td colspan="20" style="font-weight:700;font-size:9pt;padding:6px 8px;letter-spacing:.5px;text-transform:uppercase">PASIVO Y PATRIMONIO NETO</td></tr>${_balPasBody}`;
-  const htmlTes     = th('tbody-tes');
+  // Tesorería: 4 tablas separadas (cobros, pagos, presupuesto trimestral, anual)
+  const _tesCobHead = th('tr-cobros-ej-head');
+  const _tesCobBody = th('tbody-cobros-ej');
+  const _tesPagHead = th('tr-pagos-ej-head');
+  const _tesPagBody = th('tbody-pagos-ej');
+  const _tesPreHead = th('tr-presup-ej-head');
+  const _tesPreBody = th('tbody-presup-ej');
+  const _tesAnuHead = th('tr-anual-ej-head');
+  const _tesAnuBody = th('tbody-anual-ej');
+  const htmlTes     = `
+    <tr style="background:#e8f4fd"><td colspan="20" style="font-weight:700;font-size:9pt;padding:8px;letter-spacing:.5px;text-transform:uppercase">Cobros trimestrales</td></tr>
+    <tr>${_tesCobHead}</tr>${_tesCobBody}
+    <tr style="background:#e8f4fd"><td colspan="20" style="font-weight:700;font-size:9pt;padding:8px;letter-spacing:.5px;text-transform:uppercase">Pagos trimestrales</td></tr>
+    <tr>${_tesPagHead}</tr>${_tesPagBody}
+    <tr style="background:#e8f4fd"><td colspan="20" style="font-weight:700;font-size:9pt;padding:8px;letter-spacing:.5px;text-transform:uppercase">Presupuesto de tesorería trimestral (Año 1)</td></tr>
+    <tr>${_tesPreHead}</tr>${_tesPreBody}
+    <tr style="background:#e8f4fd"><td colspan="20" style="font-weight:700;font-size:9pt;padding:8px;letter-spacing:.5px;text-transform:uppercase">Tesorería anual (método indirecto)</td></tr>
+    <tr>${_tesAnuHead}</tr>${_tesAnuBody}
+  `;
   const htmlFM      = th('tbody-fm');
   const htmlFMHead  = th('tr-fm-head');
   const htmlCiclo   = th('ciclo-tabla');
@@ -2932,9 +2950,7 @@ ${bloqueRef('Recomendación final de inversión', rfViabReco)}
 <!-- ════════════════ 3. BALANCE ════════════════ -->
 <div class="pb">
 ${seccion(3,'Balance de situación','🗂️')}
-<table>
-  <tbody>${htmlBal}</tbody>
-</table>
+<table>${htmlBal}</table>
 
 ${bloqueRef('Análisis del equilibrio patrimonial', rfBalEquilibrio)}
 ${bloqueRef('Evolución del endeudamiento y política de distribución', rfBalEndeud)}
@@ -2943,9 +2959,7 @@ ${bloqueRef('Evolución del endeudamiento y política de distribución', rfBalEn
 <!-- ════════════════ 4. TESORERÍA ════════════════ -->
 <div class="pb">
 ${seccion(4,'Presupuesto de tesorería','💰')}
-<table>
-  <tbody>${htmlTes}</tbody>
-</table>
+<table>${htmlTes}</table>
 
 ${bloqueRef('Análisis de la tesorería generada', rfTesAnalisis)}
 ${bloqueRef('Decisiones sobre la gestión de la liquidez', rfTesLiquidez)}
